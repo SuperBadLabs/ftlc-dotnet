@@ -1,0 +1,116 @@
+# ftlc-dotnet
+
+**Bi-directional C++23 ↔ .NET 10 interop plugin for [FTLC](https://github.com/rysana-os/ftlc)** — with compile-time ABI verification, zero-boilerplate C# `[LibraryImport]` + `IDisposable` RAII codegen, MSBuild `dotnet run` integration, and millisecond C++23 hot-reload.
+
+| 3D Ray-Traced Studio Scene (`1280×720`, 4× SSAA, 465 MRays/s) | Smooth-Shaded Cosmic Julia Fractal (`1280×720`, 185.5M iters/frame) |
+|---|---|
+| ![3D Ray-Traced Studio Scene](docs/raytrace.png) | ![Cosmic Julia Fractal](docs/fractal.png) |
+
+*Both renders were generated directly by `.NET 10` driving a **34 KB, zero-dependency** Linux `.so` compiled by `ftlc-plugins -shared` in a single `dotnet run -c Release` command — no `g++`, no `clang++`, no `CMake`, no `ld`, and no `libc.so` dependency.*
+
+---
+
+## What It Does
+
+`plugin/dotnet.cpp` uses **4 FTLC plugin hooks** together (`provider .cs · derive handle · check · emitter`):
+
+1. **C# → C++23 (`__import("Models.cs")`, `.provide`):**
+   Parses C# `enum`, `struct`, and `record struct` files directly inside FTLC at compile time and injects matching C++23 types — failing the C++ build at the exact `.cs` line & column if a non-blittable C# type (`bool`, `string`, `object`, `decimal`) appears.
+2. **Stateful C++23 Classes → C# `IDisposable` RAII (`[[dotnet::handle]]`, `.derive` + `.emit`):**
+   Mark any C++ class (even with `std::vector`, `std::string`, etc.) as `class [[dotnet::handle]] RayScene`. FTLC derives `extern "C"` create/destroy/method trampolines automatically and emits a C# `public sealed class RayScene : IDisposable` wrapper with finalizer + `ObjectDisposedException` guards.
+3. **Compile-Time .NET ABI Gatekeeper (`.check`):**
+   Catches silent P/Invoke bugs before a binary is ever emitted:
+   - C++ `bool` (1B) vs C# Win32 `BOOL` (4B) marshaling traps
+   - `std::string` / non-interop classes, C++ references, bit-fields, unions, vtables
+   - Non-blittable types *inside* function-pointer callbacks
+   - `[[dotnet::fast]]` (`CallConvSuppressGCTransition`) combined with managed callbacks (which crashes the CLR at runtime!)
+4. **Modern .NET 8/9/10 Codegen (`.emit`):**
+   Emits `<out>.out/Interop.g.cs` using FTLC's exact resolved `Field::offset` and `Type::size`:
+   - `[StructLayout(LayoutKind.Explicit, Size = ...)]` + `[FieldOffset(...)]`
+   - Zero-copy safe `ReadOnlySpan<T>` / `Span<T>` wrappers for `(T* ptr, int count)` pairs
+   - Safe `in T` / `ref T` wrappers for single-struct pointers
+   - UTF-8 `StringMarshalling = StringMarshalling.Utf8` for `const char*`
+   - Zero-overhead `delegate* unmanaged[Cdecl]<...>` callbacks
+   - `Native.VerifyImportedLayouts()` asserting `Unsafe.SizeOf` and `Marshal.OffsetOf` byte-for-byte
+
+---
+
+## Repository Layout
+
+```text
+plugin/
+  dotnet.cpp                  # Full bi-directional FTLC plugin (~550 LOC)
+patches/
+  apply_ftlc_patches.py       # Two small patches for rysana-os/ftlc v0.5.2 / v0.5.3:
+                              #   1. src/plugin/view.cpp inline-method lazy params fix
+                              #   2. Linux x86-64 -shared ELF .so output (~110 LOC)
+msbuild/
+  FtlcDotNet.targets          # Drop-in MSBuild target: `dotnet run` invokes `ftlc-plugins -shared`
+examples/
+  basic/                      # SharedModels.cs + QuoteEngine IDisposable + bad_example.cpp
+  gfx-raytracer/              # 3D Ray Tracer + Julia Fractal Shader (82.6 FPS / 465 MRays/s!)
+  live-studio/                # Interactive browser studio with ~10 ms C++23 live hot-reload!
+docs/
+  raytrace.png                # Rendered by examples/gfx-raytracer
+  fractal.png                 # Rendered by examples/gfx-raytracer
+```
+
+---
+
+## Quickstart (Linux x86-64 + .NET 10)
+
+### 1. Build `ftlc-plugins` with the `dotnet` plugin
+```bash
+git clone https://github.com/rysana-os/ftlc.git
+python3 patches/apply_ftlc_patches.py ./ftlc
+mkdir -p ./ftlc/plugins/dotnet
+cp plugin/dotnet.cpp ./ftlc/plugins/dotnet/dotnet.cpp
+
+cd ftlc
+printf '#include "%s"\n' \
+  data/json.cpp data/csv.cpp data/toml.cpp sql/sql.cpp \
+  regex/re.cpp si/si.cpp soa/soa.cpp layout/layout.cpp dotnet/dotnet.cpp \
+  > plugins/ftlc_plugins.inc
+sh plugins/build.sh
+export FTLC_PLUGINS="$PWD/ftlc-plugins"
+```
+
+### 2. Run the 1-command MSBuild examples
+```bash
+# Basic QuoteEngine RAII + SharedModels.cs demo
+cd examples/basic && dotnet run -c Release
+
+# 1280x720 3D Ray Tracer & Cosmic Julia Fractal Shader
+cd ../gfx-raytracer && dotnet run -c Release
+```
+
+### 3. Launch the Live Hot-Reload Browser Studio
+```bash
+cd examples/live-studio
+FTLC_PLUGINS="$FTLC_PLUGINS" dotnet run -c Release
+# Open http://localhost:5050 — orbit the 3D scene, edit C++23 live, press Cmd/Ctrl+S to hot-swap!
+```
+
+---
+
+## Measured Results (Ryzen 9 9950X3D, .NET 10.0.301, FTLC 0.5.3)
+
+| Workload | Result |
+|---|---|
+| **FTLC `-shared -O3` compile + `.cs` import + ABI check + C# codegen** | **`~6 ms`** (`17–35 KB` zero-dependency `.so`) |
+| **3D Ray Tracing (`1280×720`, 1× SPP, `Parallel.For` → FTLC `.so`)** | **`12.1 ms` (`82.6 FPS`)**, `0 B` GC alloc per tile |
+| **3D Ray Tracing (`1280×720`, 4× SSAA, 18.7M rays)** | **`40.2 ms` (`24.9 FPS`, `465.4 MRays/s`)** |
+| **Deep-Zoom Julia Fractal (`1280×720`, 185.5M iters)** | **`1.25×` faster 1T than .NET 10**, **`49.3 FPS`** via `Parallel.For` |
+| **50M serial P/Invoke calls** | **`1.08 ns/call`** (within `0.1 ns` of pure C# `[NoInlining]`) |
+
+---
+
+## Current Caveats (Experimental Prototype)
+
+* **Target platform:** The `-shared` ELF patch currently targets **Linux x86-64**.
+* **External C++ → C# callbacks inside FTLC `-shared`:** FTLC lowers function pointers to a closed-world switch dispatcher by default; calling external C# `[UnmanagedCallersOnly]` pointers works out of the box when compiling the `.so` with `g++ -shared` (using FTLC's emitted `ImportedModels.g.hpp` + `InteropTrampolines.g.cpp`), while direct raw indirect `call reg` inside FTLC `-shared` is a future enhancement.
+* **Threading:** Driving multi-core workloads from C# `Parallel.For` across scanline bands/chunks into a stateless FTLC `-shared` `.so` works cleanly across all cores with zero TLS conflicts; spawning `std::thread` inside an FTLC `.so` is not yet wired to glibc/CLR TLS.
+
+## License
+
+MIT License — see [LICENSE](LICENSE).

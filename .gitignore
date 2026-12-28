@@ -1,0 +1,9 @@
+bin/
+obj/
+*.so
+*.so.out/
+*.ppm
+.vs/
+.vscode/
+.DS_Store
+work/

@@ -1,0 +1,29 @@
+<Project>
+  <PropertyGroup>
+    <FtlcExecutable Condition="'$(FtlcExecutable)' == '' And '$(FTLC_PLUGINS)' != ''">$(FTLC_PLUGINS)</FtlcExecutable>
+    <FtlcExecutable Condition="'$(FtlcExecutable)' == ''">ftlc-plugins</FtlcExecutable>
+    <FtlcOptLevel Condition="'$(FtlcOptLevel)' == '' And '$(Configuration)' == 'Release'">-O3</FtlcOptLevel>
+    <FtlcOptLevel Condition="'$(FtlcOptLevel)' == ''">-O0</FtlcOptLevel>
+  </PropertyGroup>
+
+  <!-- Runs before CoreCompile: compiles every <FtlcSource> directly to lib<name>.so + Interop.g.cs via FTLC -shared -->
+  <Target Name="BuildFtlcNativeLibraries"
+          BeforeTargets="BeforeCompile;CoreCompile"
+          Condition="'@(FtlcSource)' != ''">
+
+    <PropertyGroup>
+      <_FtlcGenRoot>$(IntermediateOutputPath)ftlc/</_FtlcGenRoot>
+    </PropertyGroup>
+
+    <MakeDir Directories="$(_FtlcGenRoot);$(OutDir)" />
+
+    <Exec Command="&quot;$(FtlcExecutable)&quot; -shared $(FtlcOptLevel) &quot;%(FtlcSource.FullPath)&quot; -o &quot;$(OutDir)lib%(FtlcSource.LibraryName).so&quot; &quot;--plugin-out=$(_FtlcGenRoot)%(FtlcSource.LibraryName)&quot;"
+          ConsoleToMSBuild="true" />
+
+    <ItemGroup>
+      <Compile Include="$(_FtlcGenRoot)%(FtlcSource.LibraryName)/Interop.g.cs" />
+      <FileWrites Include="$(OutDir)lib%(FtlcSource.LibraryName).so" />
+      <FileWrites Include="$(_FtlcGenRoot)%(FtlcSource.LibraryName)/Interop.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

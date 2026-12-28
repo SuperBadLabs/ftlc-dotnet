@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FTLC ↔ .NET 10 Live Interop Studio</title>
+<style>
+  :root {
+    --bg: #0b0e14; --panel: #121722; --panel2: #171d2b; --border: #252f45;
+    --text: #e6edf7; --muted: #8b9bb4; --cyan: #38bdf8; --violet: #a78bfa;
+    --green: #34d399; --amber: #fbbf24; --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: .2px; }
+  .brand .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.15); color: var(--cyan); border: 1px solid rgba(56,189,248,.35); }
+  .metrics { display: flex; gap: 8px; flex-wrap: wrap; }
+  .metric {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 4px 10px; font-size: 12px; display: flex; gap: 6px; align-items: center;
+  }
+  .metric .k { color: var(--muted); }
+  .metric .v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: var(--cyan); }
+  .metric .v.green { color: var(--green); }
+  .metric .v.violet { color: var(--violet); }
+  .metric .v.amber { color: var(--amber); }
+
+  main {
+    flex: 1; display: grid; grid-template-columns: 1.05fr 1.25fr 0.9fr; gap: 10px;
+    padding: 10px; min-height: 0;
+  }
+  .pane {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .pane-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px; background: var(--panel2); border-bottom: 1px solid var(--border); font-size: 12px;
+  }
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 6px;
+    padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .tab.active { background: rgba(56,189,248,.14); color: var(--cyan); border-color: rgba(56,189,248,.35); }
+  .btn {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 7px;
+    padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .12s;
+  }
+  .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn.primary {
+    background: linear-gradient(135deg, #0284c7, #7c3aed); border-color: transparent; color: #fff;
+  }
+  .btn.primary:hover { filter: brightness(1.12); color: #fff; }
+  .btn.danger { border-color: rgba(248,113,113,.45); color: var(--red); }
+  .btn.danger:hover { background: rgba(248,113,113,.12); }
+
+  .presets {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px;
+    border-bottom: 1px solid var(--border); background: rgba(255,255,255,.015);
+  }
+  .presets .lbl { font-size: 11px; color: var(--muted); align-self: center; margin-right: 4px; }
+
+  textarea.code {
+    flex: 1; width: 100%; border: 0; outline: 0; resize: none; padding: 12px;
+    background: #0d1117; color: #dbe7f3; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px; line-height: 1.5; tab-size: 4;
+  }
+  pre.codeview {
+    flex: 1; margin: 0; padding: 12px; overflow: auto;
+    background: #0d1117; color: #b9e2ff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; line-height: 1.48; white-space: pre;
+  }
+
+  .canvas-wrap {
+    flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, #141b2d 0%, #070a10 100%); min-height: 0; overflow: hidden;
+  }
+  canvas {
+    max-width: 100%; max-height: 100%; border-radius: 6px; cursor: grab;
+    box-shadow: 0 12px 40px rgba(0,0,0,.65);
+  }
+  canvas:active { cursor: grabbing; }
+  .hud {
+    position: absolute; bottom: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between;
+    pointer-events: none; font-size: 11.5px; color: rgba(230,237,247,.85);
+  }
+  .hud span { background: rgba(11,14,20,.78); padding: 4px 9px; border-radius: 6px; border: 1px solid rgba(255,255,255,.1); }
+
+  .diag-box {
+    height: 148px; border-top: 1px solid var(--border); background: #090c12;
+    padding: 8px 12px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; line-height: 1.45; white-space: pre-wrap;
+  }
+  .diag-box.ok { color: var(--green); }
+  .diag-box.err { color: var(--red); background: #190d12; }
+  .sym-bar {
+    padding: 6px 12px; border-top: 1px solid var(--border); background: var(--panel2);
+    font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>⚡ FTLC ↔ .NET 10 Live Interop Studio</span>
+    <span class="pill">ftlc 0.5.3 -shared · zero g++</span>
+  </div>
+  <div class="metrics">
+    <div class="metric"><span class="k">Active .so</span><span class="v violet" id="mVer">v1</span></div>
+    <div class="metric"><span class="k">FTLC Compile</span><span class="v green" id="mCompile">-- ms</span></div>
+    <div class="metric"><span class="k">Render</span><span class="v" id="mRender">-- ms</span></div>
+    <div class="metric"><span class="k">.so Size</span><span class="v amber" id="mSize">-- KB</span></div>
+    <div class="metric"><span class="k">C# GC Alloc</span><span class="v green" id="mGc">0 B</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: Live C++23 & C# Shared Model Editor -->
+  <section class="pane">
+    <div class="pane-head">
+      <div class="tabs">
+        <button class="tab active" id="tabCpp" onclick="showTab('cpp')">raytracer.cpp (C++23)</button>
+        <button class="tab" id="tabCs" onclick="showTab('cs')">GfxModels.cs (C#)</button>
+      </div>
+      <button class="btn primary" id="btnHotSwap" onclick="compileAndSwap()">⚡ Compile &amp; Hot-Swap (⌘S)</button>
+    </div>
+    <div class="presets">
+      <span class="lbl">Try live edits:</span>
+      <button class="btn" onclick="applyPreset('default')">🎨 Studio</button>
+      <button class="btn" onclick="applyPreset('ripple')">🌊 Ripple Floor</button>
+      <button class="btn" onclick="applyPreset('cyber')">🟣 Neon Cyber</button>
+      <button class="btn danger" onclick="applyPreset('bad_cpp')">💥 Break C++ ABI (bool)</button>
+      <button class="btn danger" onclick="applyPreset('bad_cs')">💥 Break .cs Model</button>
+    </div>
+    <textarea class="code" id="editorCpp" spellcheck="false"></textarea>
+    <textarea class="code" id="editorCs" spellcheck="false" style="display:none"></textarea>
+  </section>
+
+  <!-- CENTER: Live Interactive 3D / Fractal Canvas + FTLC Diagnostics -->
+  <section class="pane">
+    <div class="pane-head">
+      <div class="tabs">
+        <button class="tab active" id="modeRay" onclick="setMode('ray')">🌐 3D Ray Tracer</button>
+        <button class="tab" id="modeFractal" onclick="setMode('fractal')">🌀 Julia Fractal</button>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn" id="btnOrbit" onclick="toggleOrbit()">▶ Auto-Orbit</button>
+        <button class="btn" onclick="renderFrame(true)">✨ 4× SSAA Beauty</button>
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="view" width="800" height="450"></canvas>
+      <div class="hud">
+        <span id="hudHint">Drag to orbit · Scroll to zoom · Edit C++ on left &amp; press ⌘S</span>
+        <span id="hudWork">--</span>
+      </div>
+    </div>
+    <div class="diag-box ok" id="diagBox">Loading FTLC engine...</div>
+  </section>
+
+  <!-- RIGHT: Auto-Generated Interop.g.cs Inspector -->
+  <section class="pane">
+    <div class="pane-head">
+      <strong style="color:var(--violet)">Auto-Generated Interop.g.cs</strong>
+      <span style="color:var(--muted)">emitted live by dotnet plugin</span>
+    </div>
+    <pre class="codeview" id="interopView">// waiting...</pre>
+    <div class="sym-bar" id="symBar">Exported ELF symbols: --</div>
+  </section>
+</main>
+
+<script>
+let origCpp = "", origCs = "";
+let mode = "ray";
+let yaw = 0.04, pitch = 0.24, dist = 5.8;
+let cx = -0.34, cy = 0.12, zoom = 2.85, ftime = 0.35;
+let dragging = false, lastX = 0, lastY = 0;
+let orbiting = false, rendering = false, queued = false, beautyTimer = null;
+
+const canvas = document.getElementById("view");
+const ctx = canvas.getContext("2d");
+
+function showTab(which) {
+  document.getElementById("editorCpp").style.display = which === "cpp" ? "" : "none";
+  document.getElementById("editorCs").style.display = which === "cs" ? "" : "none";
+  document.getElementById("tabCpp").classList.toggle("active", which === "cpp");
+  document.getElementById("tabCs").classList.toggle("active", which === "cs");
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById("modeRay").classList.toggle("active", m === "ray");
+  document.getElementById("modeFractal").classList.toggle("active", m === "fractal");
+  document.getElementById("hudHint").textContent = m === "ray"
+    ? "Drag to orbit · Scroll to zoom · Edit C++ on left & press ⌘S"
+    : "Drag to pan · Scroll to zoom deep · Edit C++ shader & press ⌘S";
+  renderFrame(false);
+}
+
+function toggleOrbit() {
+  orbiting = !orbiting;
+  document.getElementById("btnOrbit").textContent = orbiting ? "⏸ Pause" : "▶ Auto-Orbit";
+  if (orbiting) tickOrbit();
+}
+
+function tickOrbit() {
+  if (!orbiting) return;
+  if (mode === "ray") yaw += 0.055;
+  else ftime += 0.06;
+  renderFrame(false).then(() => { if (orbiting) requestAnimationFrame(tickOrbit); });
+}
+
+async function renderFrame(beauty) {
+  if (rendering) { queued = true; return; }
+  rendering = true;
+  const w = beauty ? 960 : (dragging || orbiting ? 560 : 800);
+  const h = beauty ? 540 : (dragging || orbiting ? 315 : 450);
+  const spp = beauty ? 4 : 1;
+  const url = mode === "ray"
+    ? `/api/frame?mode=ray&w=${w}&h=${h}&yaw=${yaw.toFixed(4)}&pitch=${pitch.toFixed(4)}&dist=${dist.toFixed(3)}&spp=${spp}`
+    : `/api/frame?mode=fractal&w=${w}&h=${h}&cx=${cx.toFixed(5)}&cy=${cy.toFixed(5)}&zoom=${zoom.toFixed(4)}&time=${ftime.toFixed(3)}&iter=${beauty ? 320 : 180}`;
+  try {
+    const resp = await fetch(url);
+    const ms = parseFloat(resp.headers.get("X-Render-Ms") || "0");
+    const work = parseInt(resp.headers.get("X-Work-Count") || "0", 10);
+    const gc = resp.headers.get("X-Gc-Alloc") || "0";
+    const ver = resp.headers.get("X-Engine-Version") || "1";
+    const bytes = parseInt(resp.headers.get("X-So-Bytes") || "0", 10);
+    const buf = new Uint8ClampedArray(await resp.arrayBuffer());
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    ctx.putImageData(new ImageData(buf, w, h), 0, 0);
+
+    const fps = ms > 0 ? (1000 / ms).toFixed(0) : "--";
+    document.getElementById("mRender").textContent = `${ms.toFixed(1)} ms (${fps} FPS)`;
+    document.getElementById("mGc").textContent = `${gc} B`;
+    document.getElementById("mVer").textContent = `v${ver}`;
+    document.getElementById("mSize").textContent = `${(bytes / 1024).toFixed(1)} KB`;
+    document.getElementById("hudWork").textContent = mode === "ray"
+      ? `${w}×${h} ${spp}×SPP · ${(work / 1e6).toFixed(2)}M rays (${(work / 1e3 / Math.max(ms, 0.1)).toFixed(0)} MRays/s)`
+      : `${w}×${h} · ${(work / 1e6).toFixed(1)}M fractal iters`;
+  } finally {
+    rendering = false;
+    if (queued) { queued = false; renderFrame(false); }
+  }
+}
+
+async function compileAndSwap() {
+  const btn = document.getElementById("btnHotSwap");
+  const diag = document.getElementById("diagBox");
+  btn.disabled = true;
+  btn.textContent = "⏳ Compiling...";
+  try {
+    const resp = await fetch("/api/compile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        cpp: document.getElementById("editorCpp").value,
+        cs: document.getElementById("editorCs").value,
+      }),
+    });
+    const data = await resp.json();
+    document.getElementById("mCompile").textContent = `${data.compileMs.toFixed(2)} ms`;
+    document.getElementById("interopView").textContent = data.interopCs;
+    document.getElementById("symBar").textContent = `Exported ELF symbols (${data.symbols.length}): ${data.symbols.join(", ")}`;
+    diag.className = "diag-box " + (data.ok ? "ok" : "err");
+    diag.textContent = data.diagnostics;
+    if (data.ok) {
+      document.getElementById("mVer").textContent = `v${data.version}`;
+      document.getElementById("mSize").textContent = `${(data.soBytes / 1024).toFixed(1)} KB`;
+      await renderFrame(false);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "⚡ Compile & Hot-Swap (⌘S)";
+  }
+}
+
+function applyPreset(kind) {
+  let cpp = origCpp, cs = origCs;
+  if (kind === "ripple") {
+    showTab("cpp");
+    cpp = cpp.replace(
+      "best.normal = v3(0.0f, 1.0f, 0.0f);",
+      "float r = std::sqrt(p.x*p.x + p.z*p.z); float w = std::cos(r * 5.0f) * 0.14f; best.normal = norm(v3(p.x * w / (r + 0.2f), 1.0f, p.z * w / (r + 0.2f)));"
+    ).replace(
+      "V3 tile = dark ? v3(0.03f, 0.035f, 0.055f) : v3(0.16f, 0.18f, 0.24f);",
+      "V3 tile = dark ? v3(0.02f, 0.10f, 0.22f) : v3(0.10f, 0.34f, 0.48f);"
+    );
+  } else if (kind === "cyber") {
+    showTab("cpp");
+    cpp = cpp.replace(
+      "V3 horizon = v3(0.06f, 0.08f, 0.16f);",
+      "V3 horizon = v3(0.28f, 0.04f, 0.24f);"
+    ).replace(
+      "V3 tile = dark ? v3(0.03f, 0.035f, 0.055f) : v3(0.16f, 0.18f, 0.24f);",
+      "V3 tile = dark ? v3(0.05f, 0.01f, 0.09f) : v3(0.32f, 0.06f, 0.26f);"
+    ).replace(
+      "float t = smooth * 0.065f + 0.58f;",
+      "float t = smooth * 0.095f + 0.15f;"
+    );
+  } else if (kind === "bad_cpp") {
+    showTab("cpp");
+    cpp = cpp.replace(
+      "std::int32_t max_iter;",
+      "std::int32_t max_iter;\n    bool broken_flag; // <-- C++ bool (1B) vs C# Win32 BOOL (4B)!"
+    );
+  } else if (kind === "bad_cs") {
+    showTab("cs");
+    cs = cs.replace(
+      "public MaterialKind Material;",
+      "public MaterialKind Material;\n    public bool IsVisible; // <-- Non-blittable C# bool caught by FTLC!"
+    );
+  }
+  document.getElementById("editorCpp").value = cpp;
+  document.getElementById("editorCs").value = cs;
+  compileAndSwap();
+}
+
+canvas.addEventListener("mousedown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; clearTimeout(beautyTimer); });
+window.addEventListener("mouseup", () => {
+  if (!dragging) return;
+  dragging = false;
+  clearTimeout(beautyTimer);
+  beautyTimer = setTimeout(() => renderFrame(true), 120);
+});
+window.addEventListener("mousemove", e => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  if (mode === "ray") {
+    yaw += dx * 0.009;
+    pitch = Math.max(-0.08, Math.min(1.25, pitch + dy * 0.007));
+  } else {
+    cx -= dx * 0.003 / zoom;
+    cy -= dy * 0.003 / zoom;
+  }
+  renderFrame(false);
+});
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  if (mode === "ray") dist = Math.max(2.2, Math.min(12.0, dist * (e.deltaY > 0 ? 1.08 : 0.92)));
+  else zoom = Math.max(0.5, Math.min(800.0, zoom * (e.deltaY > 0 ? 0.85 : 1.18)));
+  renderFrame(false);
+  clearTimeout(beautyTimer);
+  beautyTimer = setTimeout(() => renderFrame(true), 250);
+}, { passive: false });
+
+window.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    compileAndSwap();
+  }
+});
+
+(async () => {
+  const resp = await fetch("/api/state");
+  const s = await resp.json();
+  origCpp = s.cpp; origCs = s.cs;
+  document.getElementById("editorCpp").value = s.cpp;
+  document.getElementById("editorCs").value = s.cs;
+  document.getElementById("interopView").textContent = s.interopCs;
+  document.getElementById("mCompile").textContent = `${s.compileMs.toFixed(2)} ms`;
+  document.getElementById("mVer").textContent = `v${s.version}`;
+  document.getElementById("mSize").textContent = `${(s.soBytes / 1024).toFixed(1)} KB`;
+  document.getElementById("symBar").textContent = `Exported ELF symbols (${s.symbols.length}): ${s.symbols.join(", ")}`;
+  document.getElementById("diagBox").textContent = `Ready! Initial FTLC 0.5.3 -shared build completed in ${s.compileMs.toFixed(2)} ms (${(s.soBytes/1024).toFixed(1)} KB, 0 external deps).`;
+  renderFrame(true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FTLC ↔ .NET 10 Robotics 6-DOF IK + LiDAR Studio</title>
+<style>
+  :root {
+    --bg: #080c13; --panel: #101624; --panel2: #161f32; --border: #253352;
+    --text: #e6edf7; --muted: #8b9bb4; --cyan: #38bdf8; --violet: #a78bfa;
+    --green: #34d399; --amber: #fbbf24; --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(52,211,153,.15); color: var(--green); border: 1px solid rgba(52,211,153,.35); }
+  .metrics { display: flex; gap: 7px; flex-wrap: wrap; }
+  .metric {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 4px 9px; font-size: 11.5px; display: flex; gap: 5px; align-items: center;
+  }
+  .metric .k { color: var(--muted); }
+  .metric .v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: var(--cyan); }
+  .metric .v.green { color: var(--green); }
+  .metric .v.violet { color: var(--violet); }
+  .metric .v.amber { color: var(--amber); }
+  .metric .v.red { color: var(--red); }
+
+  main {
+    flex: 1; display: grid; grid-template-columns: 0.98fr 1.38fr 0.84fr; gap: 10px;
+    padding: 10px; min-height: 0;
+  }
+  .pane {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .pane-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; background: var(--panel2); border-bottom: 1px solid var(--border); font-size: 12px;
+  }
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 6px;
+    padding: 4px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .tab.active { background: rgba(56,189,248,.14); color: var(--cyan); border-color: rgba(56,189,248,.35); }
+  .btn {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 7px;
+    padding: 4px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all .12s;
+  }
+  .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn.active { background: rgba(56,189,248,.18); border-color: var(--cyan); color: var(--cyan); }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #7c3aed); border-color: transparent; color: #fff; }
+  .btn.danger { border-color: rgba(248,113,113,.45); color: var(--red); }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 10px;
+    border-bottom: 1px solid var(--border); background: rgba(255,255,255,.015); align-items: center;
+  }
+  .sliders {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 7px 10px;
+    border-bottom: 1px solid var(--border); background: rgba(255,255,255,.02); font-size: 11px;
+  }
+  .slider-item { display: flex; flex-direction: column; gap: 2px; }
+  .slider-item label { display: flex; justify-content: space-between; color: var(--muted); }
+  .slider-item label b { color: var(--cyan); font-family: ui-monospace, monospace; }
+  .slider-item input { width: 100%; accent-color: var(--cyan); }
+
+  textarea.code {
+    flex: 1; width: 100%; border: 0; outline: 0; resize: none; padding: 11px;
+    background: #0b0f17; color: #dbe7f3; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; line-height: 1.48; tab-size: 4;
+  }
+  pre.codeview {
+    flex: 1; margin: 0; padding: 11px; overflow: auto;
+    background: #0b0f17; color: #b9e2ff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; line-height: 1.45; white-space: pre;
+  }
+
+  .canvas-wrap {
+    flex: 1; position: relative; background: radial-gradient(circle at 50% 45%, #162238 0%, #060910 100%);
+    min-height: 0; overflow: hidden;
+  }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .hud {
+    position: absolute; bottom: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between;
+    pointer-events: none; font-size: 11px; color: rgba(230,237,247,.9);
+  }
+  .hud span { background: rgba(8,11,18,.82); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.1); }
+
+  .diag-box {
+    height: 110px; border-top: 1px solid var(--border); background: #070a10;
+    padding: 8px 10px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; line-height: 1.42; white-space: pre-wrap;
+  }
+  .diag-box.ok { color: var(--green); }
+  .diag-box.err { color: var(--red); background: #190c11; }
+  .sym-bar {
+    padding: 6px 10px; border-top: 1px solid var(--border); background: var(--panel2);
+    font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>🤖 FTLC ↔ .NET 10 Robotics 6-DOF IK + LiDAR Studio</span>
+    <span class="pill">1,000 Hz Zero-GC C++23 Control Loop</span>
+  </div>
+  <div class="metrics">
+    <div class="metric"><span class="k">Active .so</span><span class="v violet" id="mVer">v1</span></div>
+    <div class="metric"><span class="k">FTLC Compile</span><span class="v green" id="mCompile">-- ms</span></div>
+    <div class="metric"><span class="k">1 kHz Tick</span><span class="v green" id="mTick">-- µs</span></div>
+    <div class="metric"><span class="k">Clearance</span><span class="v" id="mClear">-- m</span></div>
+    <div class="metric"><span class="k">C# GC Alloc</span><span class="v green" id="mGc">0 B</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: Live C++23 6-DOF IK Controller Editor -->
+  <section class="pane">
+    <div class="pane-head">
+      <div class="tabs">
+        <button class="tab active" id="tabCpp" onclick="showTab('cpp')">robot_ik.cpp (C++23)</button>
+        <button class="tab" id="tabCs" onclick="showTab('cs')">RobotModels.cs (C#)</button>
+      </div>
+      <button class="btn primary" id="btnHotSwap" onclick="compileAndSwap()">⚡ Hot-Swap Controller (⌘S)</button>
+    </div>
+    <div class="toolbar">
+      <span style="font-size:11px;color:var(--muted)">Controller presets:</span>
+      <button class="btn" onclick="applyPreset('smooth')">🤖 Industrial</button>
+      <button class="btn" onclick="applyPreset('fast')">⚡ Hyper-Fast</button>
+      <button class="btn" onclick="applyPreset('shield')">🛡️ Wide Shield</button>
+      <button class="btn danger" onclick="applyPreset('bad_abi')">💥 Break ABI</button>
+    </div>
+    <textarea class="code" id="editorCpp" spellcheck="false"></textarea>
+    <textarea class="code" id="editorCs" spellcheck="false" style="display:none"></textarea>
+  </section>
+
+  <!-- CENTER: Interactive 3D Robotics Workcell -->
+  <section class="pane">
+    <div class="pane-head">
+      <div style="display:flex;gap:5px;align-items:center">
+        <button class="btn active" id="btnFig8" onclick="setTraj('fig8')">∞ Figure-8</button>
+        <button class="btn" id="btnPick" onclick="setTraj('pick')">📦 Pick &amp; Place</button>
+        <button class="btn" id="btnManual" onclick="setTraj('manual')">🎯 Manual Target</button>
+      </div>
+      <div style="display:flex;gap:5px">
+        <button class="btn active" id="btnLidar" onclick="toggleLidar()">📡 LiDAR</button>
+        <button class="btn" onclick="shuffleObstacles()">🚧 Move Obstacles</button>
+        <button class="btn" onclick="runBurst()">⚡ 1kHz Burst</button>
+      </div>
+    </div>
+    <div class="sliders">
+      <div class="slider-item">
+        <label>Target X <b id="vTx">1.20</b></label>
+        <input type="range" id="sTx" min="-1.8" max="1.8" step="0.05" value="1.2" oninput="setTraj('manual')" />
+      </div>
+      <div class="slider-item">
+        <label>Target Y <b id="vTy">1.30</b></label>
+        <input type="range" id="sTy" min="0.25" max="2.4" step="0.05" value="1.3" oninput="setTraj('manual')" />
+      </div>
+      <div class="slider-item">
+        <label>Target Z <b id="vTz">0.60</b></label>
+        <input type="range" id="sTz" min="-1.8" max="1.8" step="0.05" value="0.6" oninput="setTraj('manual')" />
+      </div>
+      <div class="slider-item">
+        <label>Safety Margin <b id="vSafe">0.42m</b></label>
+        <input type="range" id="sSafe" min="0.15" max="0.85" step="0.02" value="0.42" />
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="view"></canvas>
+      <div class="hud">
+        <span>Drag to orbit workcell · Scroll to zoom · Watch 6-DOF arm dodge obstacles!</span>
+        <span id="hudJoints">q = [--]</span>
+      </div>
+    </div>
+    <div class="diag-box ok" id="diagBox">Starting 6-DOF robot controller...</div>
+  </section>
+
+  <!-- RIGHT: Auto-Generated Interop.g.cs -->
+  <section class="pane">
+    <div class="pane-head">
+      <strong style="color:var(--violet)">Auto-Generated Interop.g.cs</strong>
+      <span style="color:var(--muted)">RobotController : IDisposable</span>
+    </div>
+    <pre class="codeview" id="interopView">// waiting...</pre>
+    <div class="sym-bar" id="symBar">Exported ELF symbols: --</div>
+  </section>
+</main>
+
+<script>
+let origCpp = "", origCs = "";
+let traj = "fig8", showLidar = true, tPhase = 0;
+let gain = 6.5, rep = 2.8, lam = 0.14, maxv = 4.5;
+let yaw = 0.62, pitch = 0.42, dist = 5.4;
+let dragging = false, lx = 0, ly = 0;
+let latest = null, trail = [];
+
+const canvas = document.getElementById("view");
+const ctx = canvas.getContext("2d");
+
+function showTab(w) {
+  document.getElementById("editorCpp").style.display = w === "cpp" ? "" : "none";
+  document.getElementById("editorCs").style.display = w === "cs" ? "" : "none";
+  document.getElementById("tabCpp").classList.toggle("active", w === "cpp");
+  document.getElementById("tabCs").classList.toggle("active", w === "cs");
+}
+
+function setTraj(m) {
+  traj = m;
+  document.getElementById("btnFig8").classList.toggle("active", m === "fig8");
+  document.getElementById("btnPick").classList.toggle("active", m === "pick");
+  document.getElementById("btnManual").classList.toggle("active", m === "manual");
+}
+
+function toggleLidar() {
+  showLidar = !showLidar;
+  document.getElementById("btnLidar").classList.toggle("active", showLidar);
+}
+
+async function shuffleObstacles() {
+  const obs = [
+    { x: (Math.random() - 0.5) * 2.2, y: 0.7 + Math.random() * 1.1, z: (Math.random() - 0.5) * 2.2, r: 0.28 + Math.random() * 0.12 },
+    { x: (Math.random() - 0.5) * 2.2, y: 0.6 + Math.random() * 1.0, z: (Math.random() - 0.5) * 2.2, r: 0.25 + Math.random() * 0.12 },
+    { x: (Math.random() - 0.5) * 2.2, y: 0.5 + Math.random() * 1.0, z: (Math.random() - 0.5) * 2.2, r: 0.24 + Math.random() * 0.10 },
+  ].filter(o => Math.hypot(o.x, o.z) > 0.58);
+  await fetch("/api/obstacles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obs) });
+}
+
+async function runBurst() {
+  const diag = document.getElementById("diagBox");
+  const resp = await fetch(`/api/step?tx=1.2&ty=1.3&tz=0.5&sub=1000&gain=${gain}&rep=${rep}&lam=${lam}&maxv=${maxv}&safe=${document.getElementById("sSafe").value}`);
+  const d = await resp.json();
+  diag.className = "diag-box ok";
+  diag.textContent = `⚡ 1,000 Hz Real-Time Burst Benchmark (1,000 consecutive 1ms control ticks in C++23):\n  Avg tick time: ${d.usPerTick.toFixed(2)} µs/tick (${(1000 / Math.max(d.usPerTick, 0.01)).toFixed(0)}× faster than the 1,000 µs real-time budget!)\n  C# GC allocated during 1,000 ticks: ${d.gcAlloc} bytes | End-effector error: ${(d.endError * 1000).toFixed(1)} mm`;
+}
+
+// 3D Perspective Projection
+function project(p, cw, ch) {
+  const eye = [Math.sin(yaw) * Math.cos(pitch) * dist, 1.0 + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist];
+  const tgt = [0, 0.95, 0];
+  let zx = eye[0]-tgt[0], zy = eye[1]-tgt[1], zz = eye[2]-tgt[2];
+  let l = Math.hypot(zx,zy,zz); zx/=l; zy/=l; zz/=l;
+  let xx = zz, xy = 0, xz = -zx; l = Math.hypot(xx,xy,xz); xx/=l; xz/=l;
+  let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+  const dx = p[0]-eye[0], dy = p[1]-eye[1], dz = p[2]-eye[2];
+  const cx = dx*xx + dy*xy + dz*xz;
+  const cy = dx*yx + dy*yy + dz*yz;
+  const cz = -(dx*zx + dy*zy + dz*zz);
+  if (cz < 0.1) return null;
+  const f = ch * 0.95;
+  return { x: cw * 0.5 + (cx / cz) * f, y: ch * 0.52 - (cy / cz) * f, z: cz, scale: f / cz };
+}
+
+function drawScene() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.floor(canvas.clientWidth * dpr), ch = Math.floor(canvas.clientHeight * dpr);
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  ctx.clearRect(0, 0, cw, ch);
+
+  // 1. Floor blueprint grid (y = 0)
+  ctx.lineWidth = 1 * dpr;
+  for (let i = -3; i <= 3; i++) {
+    const a1 = project([i * 0.65, 0, -2.0], cw, ch), b1 = project([i * 0.65, 0, 2.0], cw, ch);
+    const a2 = project([-2.0, 0, i * 0.65], cw, ch), b2 = project([2.0, 0, i * 0.65], cw, ch);
+    ctx.strokeStyle = i === 0 ? "rgba(56,189,248,0.28)" : "rgba(148,163,184,0.12)";
+    if (a1 && b1) { ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(b1.x, b1.y); ctx.stroke(); }
+    if (a2 && b2) { ctx.beginPath(); ctx.moveTo(a2.x, a2.y); ctx.lineTo(b2.x, b2.y); ctx.stroke(); }
+  }
+
+  if (!latest) { requestAnimationFrame(drawScene); return; }
+
+  // 2. LiDAR beams
+  if (showLidar && latest.lidar) {
+    for (const b of latest.lidar) {
+      const p0 = project([b[0], b[1], b[2]], cw, ch), p1 = project([b[3], b[4], b[5]], cw, ch);
+      if (!p0 || !p1) continue;
+      ctx.strokeStyle = b[6] === 1 ? "rgba(248,113,113,0.55)" : (b[6] === 2 ? "rgba(52,211,153,0.18)" : "rgba(52,211,153,0.12)");
+      ctx.lineWidth = (b[6] === 1 ? 1.8 : 1.0) * dpr;
+      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      if (b[6] === 1) {
+        ctx.fillStyle = "#f87171";
+        ctx.beginPath(); ctx.arc(p1.x, p1.y, 3.2 * dpr, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
+  // 3. End-effector motion trail
+  if (trail.length > 1) {
+    ctx.beginPath();
+    for (let i = 0; i < trail.length; i++) {
+      const p = project(trail[i], cw, ch);
+      if (!p) continue;
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    }
+    ctx.strokeStyle = "rgba(56,189,248,0.55)";
+    ctx.lineWidth = 2.2 * dpr;
+    ctx.stroke();
+  }
+
+  // 4. Obstacles (depth-sorted spheres + floor shadows)
+  const obsSorted = [...latest.obstacles].map(o => ({ o, p: project([o[0], o[1], o[2]], cw, ch), sh: project([o[0], 0, o[2]], cw, ch) }))
+    .filter(x => x.p).sort((a, b) => b.p.z - a.p.z);
+  for (const { o, p, sh } of obsSorted) {
+    const rPx = o[3] * p.scale;
+    if (sh) {
+      ctx.fillStyle = "rgba(0,0,0,0.38)";
+      ctx.beginPath(); ctx.ellipse(sh.x, sh.y, rPx * 0.9, rPx * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    const grad = ctx.createRadialGradient(p.x - rPx * 0.3, p.y - rPx * 0.3, rPx * 0.1, p.x, p.y, rPx);
+    if (latest.warning) {
+      grad.addColorStop(0, "rgba(254,202,202,0.92)"); grad.addColorStop(0.5, "rgba(239,68,68,0.72)"); grad.addColorStop(1, "rgba(127,29,29,0.55)");
+    } else {
+      grad.addColorStop(0, "rgba(253,224,71,0.85)"); grad.addColorStop(0.5, "rgba(249,115,22,0.68)"); grad.addColorStop(1, "rgba(124,45,18,0.50)");
+    }
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(p.x, p.y, rPx, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = latest.warning ? "rgba(248,113,113,0.9)" : "rgba(251,191,36,0.65)";
+    ctx.lineWidth = 1.5 * dpr; ctx.stroke();
+  }
+
+  // 5. Target reticle
+  const tx = parseFloat(document.getElementById("sTx").value);
+  const ty = parseFloat(document.getElementById("sTy").value);
+  const tz = parseFloat(document.getElementById("sTz").value);
+  const tp = project([tx, ty, tz], cw, ch);
+  if (tp) {
+    ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.2 * dpr;
+    ctx.beginPath(); ctx.arc(tp.x, tp.y, 11 * dpr, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#34d399";
+    ctx.beginPath(); ctx.arc(tp.x, tp.y, 3.5 * dpr, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 6. 6-DOF Robot Arm Links & Articulated Joints
+  const pts = latest.pts.map(p => project(p, cw, ch));
+  const widths = [20, 15, 13, 11, 9, 6];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    if (!a || !b) continue;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = i === 0 ? "#334155" : (i === 5 ? "#38bdf8" : "#cbd5e1");
+    ctx.lineWidth = widths[i] * dpr * (5.0 / Math.max(a.z, 2.0));
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    // Highlight stripe
+    ctx.strokeStyle = i === 5 ? "#e0f2fe" : "rgba(56,189,248,0.45)";
+    ctx.lineWidth = Math.max(2, widths[i] * 0.25) * dpr;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i]; if (!p) continue;
+    const rad = (i === 0 ? 14 : (i === 6 ? 7 : 9)) * dpr * (5.0 / Math.max(p.z, 2.0));
+    ctx.fillStyle = i === 6 ? "#38bdf8" : (i === 4 ? "#34d399" : "#1e293b");
+    ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = i === 4 ? "#34d399" : "#38bdf8";
+    ctx.lineWidth = 2 * dpr; ctx.stroke();
+  }
+
+  requestAnimationFrame(drawScene);
+}
+
+let stepping = false;
+async function tickLoop() {
+  if (stepping) return;
+  stepping = true;
+  tPhase += 0.035;
+  let tx, ty, tz;
+  if (traj === "fig8") {
+    tx = 1.25 * Math.sin(tPhase);
+    ty = 1.20 + 0.55 * Math.sin(tPhase * 2.0);
+    tz = 1.15 * Math.cos(tPhase);
+    document.getElementById("sTx").value = tx.toFixed(2);
+    document.getElementById("sTy").value = ty.toFixed(2);
+    document.getElementById("sTz").value = tz.toFixed(2);
+  } else if (traj === "pick") {
+    const phase = Math.floor(tPhase * 0.45) % 4;
+    const targets = [[1.35, 0.45, 0.85], [1.35, 1.85, 0.85], [-1.25, 1.85, -0.75], [-1.25, 0.45, -0.75]];
+    [tx, ty, tz] = targets[phase];
+    document.getElementById("sTx").value = tx.toFixed(2);
+    document.getElementById("sTy").value = ty.toFixed(2);
+    document.getElementById("sTz").value = tz.toFixed(2);
+  } else {
+    tx = parseFloat(document.getElementById("sTx").value);
+    ty = parseFloat(document.getElementById("sTy").value);
+    tz = parseFloat(document.getElementById("sTz").value);
+  }
+  const safe = parseFloat(document.getElementById("sSafe").value);
+  document.getElementById("vTx").textContent = tx.toFixed(2);
+  document.getElementById("vTy").textContent = ty.toFixed(2);
+  document.getElementById("vTz").textContent = tz.toFixed(2);
+  document.getElementById("vSafe").textContent = safe.toFixed(2) + "m";
+
+  try {
+    const resp = await fetch(`/api/step?tx=${tx.toFixed(3)}&ty=${ty.toFixed(3)}&tz=${tz.toFixed(3)}&sub=20&gain=${gain}&rep=${rep}&lam=${lam}&maxv=${maxv}&safe=${safe}`);
+    latest = await resp.json();
+    const tip = latest.pts[latest.pts.length - 1];
+    trail.push(tip);
+    if (trail.length > 75) trail.shift();
+
+    document.getElementById("mTick").textContent = `${latest.usPerTick.toFixed(2)} µs`;
+    const clrEl = document.getElementById("mClear");
+    clrEl.textContent = `${latest.minClearance.toFixed(2)} m`;
+    clrEl.className = "v " + (latest.warning ? "red" : "green");
+    document.getElementById("mGc").textContent = `${latest.gcAlloc} B`;
+    document.getElementById("mVer").textContent = `v${latest.version}`;
+    document.getElementById("hudJoints").textContent =
+      `q=[${latest.joints.map(v => (v * 57.3).toFixed(0) + "°").join(", ")}] · err=${(latest.endError * 1000).toFixed(0)}mm`;
+  } finally {
+    stepping = false;
+    setTimeout(tickLoop, 22);
+  }
+}
+
+async function compileAndSwap() {
+  const btn = document.getElementById("btnHotSwap");
+  const diag = document.getElementById("diagBox");
+  btn.disabled = true; btn.textContent = "⏳ Compiling...";
+  try {
+    const resp = await fetch("/api/compile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        cpp: document.getElementById("editorCpp").value,
+        cs: document.getElementById("editorCs").value,
+      }),
+    });
+    const data = await resp.json();
+    document.getElementById("mCompile").textContent = `${data.compileMs.toFixed(2)} ms`;
+    document.getElementById("interopView").textContent = data.interopCs;
+    document.getElementById("symBar").textContent = `Exported ELF symbols (${data.symbols.length}): ${data.symbols.join(", ")}`;
+    diag.className = "diag-box " + (data.ok ? "ok" : "err");
+    diag.textContent = data.diagnostics;
+  } finally {
+    btn.disabled = false; btn.textContent = "⚡ Hot-Swap Controller (⌘S)";
+  }
+}
+
+function applyPreset(kind) {
+  let cpp = origCpp, cs = origCs;
+  if (kind === "smooth") {
+    gain = 6.5; rep = 2.8; lam = 0.14; maxv = 4.5;
+    showTab("cpp");
+  } else if (kind === "fast") {
+    gain = 14.0; rep = 4.5; lam = 0.08; maxv = 9.5;
+    showTab("cpp");
+    cpp = cpp.replace("if (tv_len > 3.5f) task_vel = task_vel * (3.5f / tv_len);", "if (tv_len > 8.0f) task_vel = task_vel * (8.0f / tv_len);");
+  } else if (kind === "shield") {
+    gain = 5.5; rep = 7.5; lam = 0.16; maxv = 5.5;
+    document.getElementById("sSafe").value = "0.72";
+    showTab("cpp");
+  } else if (kind === "bad_abi") {
+    showTab("cs");
+    cs = cs.replace("public int WarningActive;", "public int WarningActive;\n    public bool EStop; // <-- Non-blittable C# bool caught by FTLC!");
+  }
+  document.getElementById("editorCpp").value = cpp;
+  document.getElementById("editorCs").value = cs;
+  compileAndSwap();
+}
+
+canvas.addEventListener("mousedown", e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+window.addEventListener("mouseup", () => { dragging = false; });
+window.addEventListener("mousemove", e => {
+  if (!dragging) return;
+  yaw -= (e.clientX - lx) * 0.008;
+  pitch = Math.max(0.05, Math.min(1.4, pitch + (e.clientY - ly) * 0.008));
+  lx = e.clientX; ly = e.clientY;
+});
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  dist = Math.max(2.6, Math.min(10.0, dist * (e.deltaY > 0 ? 1.07 : 0.93)));
+}, { passive: false });
+window.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); compileAndSwap(); }
+});
+
+(async () => {
+  const resp = await fetch("/api/state");
+  const s = await resp.json();
+  origCpp = s.cpp; origCs = s.cs;
+  document.getElementById("editorCpp").value = s.cpp;
+  document.getElementById("editorCs").value = s.cs;
+  document.getElementById("interopView").textContent = s.interopCs;
+  document.getElementById("mCompile").textContent = `${s.compileMs.toFixed(2)} ms`;
+  document.getElementById("mVer").textContent = `v${s.version}`;
+  document.getElementById("symBar").textContent = `Exported ELF symbols (${s.symbols.length}): ${s.symbols.join(", ")}`;
+  document.getElementById("diagBox").textContent = `Ready! FTLC 0.5.3 -shared 6-DOF IK + LiDAR controller built in ${s.compileMs.toFixed(2)} ms (${(s.soBytes/1024).toFixed(1)} KB, 0 external deps).`;
+  drawScene();
+  tickLoop();
+})();
+</script>
+</body>
+</html>

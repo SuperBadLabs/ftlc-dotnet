@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FTLC ↔ .NET 10 Real-Time SPH Fluid Lab</title>
+<style>
+  :root {
+    --bg: #080b12; --panel: #101622; --panel2: #161e2e; --border: #24304a;
+    --text: #e6edf7; --muted: #8b9bb4; --cyan: #38bdf8; --violet: #a78bfa;
+    --green: #34d399; --amber: #fbbf24; --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.15); color: var(--cyan); border: 1px solid rgba(56,189,248,.35); }
+  .metrics { display: flex; gap: 7px; flex-wrap: wrap; }
+  .metric {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 4px 9px; font-size: 11.5px; display: flex; gap: 5px; align-items: center;
+  }
+  .metric .k { color: var(--muted); }
+  .metric .v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: var(--cyan); }
+  .metric .v.green { color: var(--green); }
+  .metric .v.violet { color: var(--violet); }
+  .metric .v.amber { color: var(--amber); }
+
+  main {
+    flex: 1; display: grid; grid-template-columns: 1.0fr 1.35fr 0.85fr; gap: 10px;
+    padding: 10px; min-height: 0;
+  }
+  .pane {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .pane-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; background: var(--panel2); border-bottom: 1px solid var(--border); font-size: 12px;
+  }
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 6px;
+    padding: 4px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .tab.active { background: rgba(56,189,248,.14); color: var(--cyan); border-color: rgba(56,189,248,.35); }
+  .btn {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 7px;
+    padding: 4px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all .12s;
+  }
+  .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn.active { background: rgba(56,189,248,.18); border-color: var(--cyan); color: var(--cyan); }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #7c3aed); border-color: transparent; color: #fff; }
+  .btn.primary:hover { filter: brightness(1.12); color: #fff; }
+  .btn.danger { border-color: rgba(248,113,113,.45); color: var(--red); }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 10px;
+    border-bottom: 1px solid var(--border); background: rgba(255,255,255,.015); align-items: center;
+  }
+  .toolbar .lbl { font-size: 11px; color: var(--muted); margin-right: 2px; }
+
+  textarea.code {
+    flex: 1; width: 100%; border: 0; outline: 0; resize: none; padding: 11px;
+    background: #0b0f17; color: #dbe7f3; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; line-height: 1.48; tab-size: 4;
+  }
+  pre.codeview {
+    flex: 1; margin: 0; padding: 11px; overflow: auto;
+    background: #0b0f17; color: #b9e2ff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; line-height: 1.45; white-space: pre;
+  }
+
+  .canvas-wrap {
+    flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+    background: #050810; min-height: 0; overflow: hidden;
+  }
+  canvas {
+    width: 100%; height: 100%; object-fit: contain; cursor: crosshair; user-select: none;
+  }
+  .hud {
+    position: absolute; bottom: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between;
+    pointer-events: none; font-size: 11px; color: rgba(230,237,247,.9);
+  }
+  .hud span { background: rgba(8,11,18,.80); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.1); }
+
+  .diag-box {
+    height: 118px; border-top: 1px solid var(--border); background: #070a10;
+    padding: 8px 10px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; line-height: 1.42; white-space: pre-wrap;
+  }
+  .diag-box.ok { color: var(--green); }
+  .diag-box.err { color: var(--red); background: #190c11; }
+  .sym-bar {
+    padding: 6px 10px; border-top: 1px solid var(--border); background: var(--panel2);
+    font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>🌊 FTLC ↔ .NET 10 Real-Time SPH Fluid Lab</span>
+    <span class="pill">Off-Heap C++23 · Stateful Hot-Swap</span>
+  </div>
+  <div class="metrics">
+    <div class="metric"><span class="k">Active .so</span><span class="v violet" id="mVer">v1</span></div>
+    <div class="metric"><span class="k">FTLC Compile</span><span class="v green" id="mCompile">-- ms</span></div>
+    <div class="metric"><span class="k">Sim + Render</span><span class="v" id="mStep">-- ms</span></div>
+    <div class="metric"><span class="k">Particles</span><span class="v amber" id="mPart">--</span></div>
+    <div class="metric"><span class="k">.so Size</span><span class="v amber" id="mSize">-- KB</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: Live Editable C++23 Fluid Physics & C# Models -->
+  <section class="pane">
+    <div class="pane-head">
+      <div class="tabs">
+        <button class="tab active" id="tabCpp" onclick="showTab('cpp')">fluid_sim.cpp (C++23)</button>
+        <button class="tab" id="tabCs" onclick="showTab('cs')">FluidModels.cs (C#)</button>
+      </div>
+      <button class="btn primary" id="btnHotSwap" onclick="compileAndSwap()">⚡ Hot-Swap Live (⌘S)</button>
+    </div>
+    <div class="toolbar">
+      <span class="lbl">Hot-swap C++ physics:</span>
+      <button class="btn" onclick="applyPreset('ocean')">🌊 Ocean</button>
+      <button class="btn" onclick="applyPreset('lava')">🌋 Molten Lava</button>
+      <button class="btn" onclick="applyPreset('neon')">🧪 Neon Plasma</button>
+      <button class="btn" onclick="applyPreset('zerog')">🫧 Zero-G</button>
+      <button class="btn danger" onclick="applyPreset('bad_abi')">💥 Break ABI</button>
+    </div>
+    <textarea class="code" id="editorCpp" spellcheck="false"></textarea>
+    <textarea class="code" id="editorCs" spellcheck="false" style="display:none"></textarea>
+  </section>
+
+  <!-- CENTER: Interactive 60 FPS Fluid Tank -->
+  <section class="pane">
+    <div class="pane-head">
+      <div style="display:flex;gap:5px;align-items:center">
+        <span style="color:var(--muted);font-size:11px">Tool:</span>
+        <button class="btn active" id="tool1" onclick="setTool(1)">🖐 Stir</button>
+        <button class="btn" id="tool2" onclick="setTool(2)">🌀 Vortex</button>
+        <button class="btn" id="tool3" onclick="setTool(3)">💥 Repel</button>
+        <button class="btn" id="tool4" onclick="setTool(4)">💧 Pour</button>
+      </div>
+      <div style="display:flex;gap:5px">
+        <button class="btn" onclick="tiltGravity()">⚖️ Flip Gravity</button>
+        <button class="btn" onclick="resetTank(3200)">🔄 Dam Break (3.2k)</button>
+        <button class="btn" onclick="resetTank(6000)">🌊 Heavy (6k)</button>
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="tank" width="640" height="360"></canvas>
+      <div class="hud">
+        <span>Drag inside tank to stir / swirl / pour · Hot-swap C++ mid-splash with ⌘S!</span>
+        <span id="hudPairs">-- pairs/step</span>
+      </div>
+    </div>
+    <div class="diag-box ok" id="diagBox">Starting FTLC SPH engine...</div>
+  </section>
+
+  <!-- RIGHT: Auto-Generated Interop.g.cs -->
+  <section class="pane">
+    <div class="pane-head">
+      <strong style="color:var(--violet)">Auto-Generated Interop.g.cs</strong>
+      <span style="color:var(--muted)">FluidWorld : IDisposable</span>
+    </div>
+    <pre class="codeview" id="interopView">// waiting...</pre>
+    <div class="sym-bar" id="symBar">Exported ELF symbols: --</div>
+  </section>
+</main>
+
+<script>
+const W = 640, H = 360, DW = 16.0, DH = 9.0;
+let origCpp = "", origCs = "";
+let tool = 1;
+let params = { gx: 0.0, gy: 11.5, rho: 2.4, k: 2.8, kn: 5.5, visc: 0.14, r: 0.42 };
+let pointerDown = false, mx = 0, my = 0, mvx = 0, mvy = 0;
+let running = true, stepping = false;
+
+const canvas = document.getElementById("tank");
+const ctx = canvas.getContext("2d");
+
+function showTab(which) {
+  document.getElementById("editorCpp").style.display = which === "cpp" ? "" : "none";
+  document.getElementById("editorCs").style.display = which === "cs" ? "" : "none";
+  document.getElementById("tabCpp").classList.toggle("active", which === "cpp");
+  document.getElementById("tabCs").classList.toggle("active", which === "cs");
+}
+
+function setTool(t) {
+  tool = t;
+  for (let i = 1; i <= 4; i++) document.getElementById("tool" + i).classList.toggle("active", i === t);
+}
+
+function tiltGravity() {
+  params.gy = -params.gy;
+}
+
+async function resetTank(count) {
+  await fetch(`/api/reset?count=${count}`, { method: "POST" });
+}
+
+function canvasToWorld(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / rect.width) * DW;
+  const y = ((e.clientY - rect.top) / rect.height) * DH;
+  return [Math.max(0, Math.min(DW, x)), Math.max(0, Math.min(DH, y))];
+}
+
+canvas.addEventListener("mousedown", e => {
+  pointerDown = true;
+  const [x, y] = canvasToWorld(e);
+  mx = x; my = y; mvx = 0; mvy = 0;
+});
+window.addEventListener("mouseup", () => { pointerDown = false; mvx = 0; mvy = 0; });
+canvas.addEventListener("mousemove", e => {
+  const [x, y] = canvasToWorld(e);
+  if (pointerDown) {
+    mvx = (x - mx) * 42.0;
+    mvy = (y - my) * 42.0;
+  }
+  mx = x; my = y;
+});
+
+async function tick() {
+  if (!running || stepping) return;
+  stepping = true;
+  const mm = pointerDown ? tool : 0;
+  const url = `/api/step?w=${W}&h=${H}&gx=${params.gx}&gy=${params.gy}&rho=${params.rho}&k=${params.k}&kn=${params.kn}&visc=${params.visc}&r=${params.r}&mm=${mm}&mx=${mx.toFixed(3)}&my=${my.toFixed(3)}&mvx=${mvx.toFixed(2)}&mvy=${mvy.toFixed(2)}`;
+  mvx *= 0.5; mvy *= 0.5;
+  try {
+    const resp = await fetch(url);
+    const simMs = parseFloat(resp.headers.get("X-Sim-Ms") || "0");
+    const renMs = parseFloat(resp.headers.get("X-Render-Ms") || "0");
+    const parts = parseInt(resp.headers.get("X-Particles") || "0", 10);
+    const pairs = parseInt(resp.headers.get("X-Pairs") || "0", 10);
+    const ver = resp.headers.get("X-Engine-Version") || "1";
+    const bytes = parseInt(resp.headers.get("X-So-Bytes") || "0", 10);
+    const buf = new Uint8ClampedArray(await resp.arrayBuffer());
+    ctx.putImageData(new ImageData(buf, W, H), 0, 0);
+
+    const tot = simMs + renMs;
+    document.getElementById("mStep").textContent = `${simMs.toFixed(1)}+${renMs.toFixed(1)} ms (${(1000 / Math.max(tot, 0.5)).toFixed(0)} FPS)`;
+    document.getElementById("mPart").textContent = parts.toLocaleString();
+    document.getElementById("mVer").textContent = `v${ver}`;
+    document.getElementById("mSize").textContent = `${(bytes / 1024).toFixed(1)} KB`;
+    document.getElementById("hudPairs").textContent = `${(pairs / 1000).toFixed(0)}k neighbor pairs/substep · off-heap C++23`;
+  } catch (err) {
+    console.error(err);
+  } finally {
+    stepping = false;
+    requestAnimationFrame(tick);
+  }
+}
+
+async function compileAndSwap() {
+  const btn = document.getElementById("btnHotSwap");
+  const diag = document.getElementById("diagBox");
+  btn.disabled = true;
+  btn.textContent = "⏳ Compiling...";
+  try {
+    const resp = await fetch("/api/compile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        cpp: document.getElementById("editorCpp").value,
+        cs: document.getElementById("editorCs").value,
+      }),
+    });
+    const data = await resp.json();
+    document.getElementById("mCompile").textContent = `${data.compileMs.toFixed(2)} ms`;
+    document.getElementById("interopView").textContent = data.interopCs;
+    document.getElementById("symBar").textContent = `Exported ELF symbols (${data.symbols.length}): ${data.symbols.join(", ")}`;
+    diag.className = "diag-box " + (data.ok ? "ok" : "err");
+    diag.textContent = data.diagnostics;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "⚡ Hot-Swap Live (⌘S)";
+  }
+}
+
+function applyPreset(kind) {
+  let cpp = origCpp, cs = origCs;
+  if (kind === "ocean") {
+    params = { gx: 0.0, gy: 11.5, rho: 2.4, k: 2.8, kn: 5.5, visc: 0.14, r: 0.42 };
+    showTab("cpp");
+  } else if (kind === "lava") {
+    params = { gx: 0.0, gy: 7.5, rho: 2.6, k: 2.2, kn: 4.5, visc: 1.35, r: 0.45 };
+    showTab("cpp");
+    cpp = cpp.replace(
+      "float r = 0.03f + 0.12f * (1.0f - depth) + 0.85f * foam + 0.28f * crest;\n                    float g = 0.26f + 0.46f * (1.0f - depth) + 0.60f * foam + 0.34f * crest;\n                    float b = 0.62f + 0.35f * (1.0f - depth) + 0.35f * foam + 0.22f * crest;",
+      "float r = 0.72f + 0.28f * (1.0f - depth) + 0.35f * foam + 0.30f * crest;\n                    float g = 0.10f + 0.36f * (1.0f - depth) + 0.72f * foam + 0.28f * crest;\n                    float b = 0.02f + 0.04f * (1.0f - depth) + 0.40f * foam + 0.08f * crest;"
+    );
+  } else if (kind === "neon") {
+    params = { gx: 0.0, gy: 10.5, rho: 2.2, k: 3.2, kn: 6.0, visc: 0.06, r: 0.42 };
+    showTab("cpp");
+    cpp = cpp.replace(
+      "float r = 0.03f + 0.12f * (1.0f - depth) + 0.85f * foam + 0.28f * crest;\n                    float g = 0.26f + 0.46f * (1.0f - depth) + 0.60f * foam + 0.34f * crest;\n                    float b = 0.62f + 0.35f * (1.0f - depth) + 0.35f * foam + 0.22f * crest;",
+      "float r = 0.36f + 0.50f * foam + 0.45f * crest;\n                    float g = 0.06f + 0.80f * (1.0f - depth) + 0.55f * foam;\n                    float b = 0.68f + 0.30f * (1.0f - depth) + 0.35f * crest;"
+    );
+  } else if (kind === "zerog") {
+    params = { gx: 0.0, gy: 0.0, rho: 3.4, k: 2.4, kn: 5.0, visc: 0.25, r: 0.48 };
+    showTab("cpp");
+  } else if (kind === "bad_abi") {
+    showTab("cs");
+    cs = cs.replace(
+      "public float NearDensity;",
+      "public float NearDensity;\n    public bool IsFrozen; // <-- Non-blittable C# bool caught by FTLC!"
+    );
+  }
+  document.getElementById("editorCpp").value = cpp;
+  document.getElementById("editorCs").value = cs;
+  compileAndSwap();
+}
+
+window.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    compileAndSwap();
+  }
+});
+
+(async () => {
+  const resp = await fetch("/api/state");
+  const s = await resp.json();
+  origCpp = s.cpp; origCs = s.cs;
+  document.getElementById("editorCpp").value = s.cpp;
+  document.getElementById("editorCs").value = s.cs;
+  document.getElementById("interopView").textContent = s.interopCs;
+  document.getElementById("mCompile").textContent = `${s.compileMs.toFixed(2)} ms`;
+  document.getElementById("mVer").textContent = `v${s.version}`;
+  document.getElementById("mSize").textContent = `${(s.soBytes / 1024).toFixed(1)} KB`;
+  document.getElementById("symBar").textContent = `Exported ELF symbols (${s.symbols.length}): ${s.symbols.join(", ")}`;
+  document.getElementById("diagBox").textContent = `Ready! Initial FTLC 0.5.3 -shared build: ${s.compileMs.toFixed(2)} ms (${(s.soBytes/1024).toFixed(1)} KB, 0 external deps).`;
+  tick();
+})();
+</script>
+</body>
+</html>

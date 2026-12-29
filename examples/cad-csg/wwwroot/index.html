@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FTLC ↔ .NET 10 Parametric CAD / CSG Studio</title>
+<style>
+  :root {
+    --bg: #0a0d14; --panel: #111622; --panel2: #171e2f; --border: #25314d;
+    --text: #e6edf7; --muted: #8b9bb4; --cyan: #38bdf8; --violet: #a78bfa;
+    --green: #34d399; --amber: #fbbf24; --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.15); color: var(--cyan); border: 1px solid rgba(56,189,248,.35); }
+  .metrics { display: flex; gap: 7px; flex-wrap: wrap; }
+  .metric {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 4px 9px; font-size: 11.5px; display: flex; gap: 5px; align-items: center;
+  }
+  .metric .k { color: var(--muted); }
+  .metric .v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: var(--cyan); }
+  .metric .v.green { color: var(--green); }
+  .metric .v.violet { color: var(--violet); }
+  .metric .v.amber { color: var(--amber); }
+
+  main {
+    flex: 1; display: grid; grid-template-columns: 1.0fr 1.35fr 0.85fr; gap: 10px;
+    padding: 10px; min-height: 0;
+  }
+  .pane {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .pane-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; background: var(--panel2); border-bottom: 1px solid var(--border); font-size: 12px;
+  }
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 6px;
+    padding: 4px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .tab.active { background: rgba(56,189,248,.14); color: var(--cyan); border-color: rgba(56,189,248,.35); }
+  .btn {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 7px;
+    padding: 4px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all .12s; text-decoration: none;
+  }
+  .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn.active { background: rgba(56,189,248,.18); border-color: var(--cyan); color: var(--cyan); }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #7c3aed); border-color: transparent; color: #fff; }
+  .btn.primary:hover { filter: brightness(1.12); color: #fff; }
+  .btn.green { border-color: rgba(52,211,153,.45); color: var(--green); }
+  .btn.danger { border-color: rgba(248,113,113,.45); color: var(--red); }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 10px;
+    border-bottom: 1px solid var(--border); background: rgba(255,255,255,.015); align-items: center;
+  }
+  .sliders {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 7px 10px;
+    border-bottom: 1px solid var(--border); background: rgba(255,255,255,.02); font-size: 11px;
+  }
+  .slider-item { display: flex; flex-direction: column; gap: 2px; }
+  .slider-item label { display: flex; justify-content: space-between; color: var(--muted); }
+  .slider-item label b { color: var(--cyan); font-family: ui-monospace, monospace; }
+  .slider-item input { width: 100%; accent-color: var(--cyan); }
+
+  textarea.code {
+    flex: 1; width: 100%; border: 0; outline: 0; resize: none; padding: 11px;
+    background: #0b0f17; color: #dbe7f3; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; line-height: 1.48; tab-size: 4;
+  }
+  pre.codeview {
+    flex: 1; margin: 0; padding: 11px; overflow: auto;
+    background: #0b0f17; color: #b9e2ff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; line-height: 1.45; white-space: pre;
+  }
+
+  .canvas-wrap {
+    flex: 1; position: relative; background: radial-gradient(circle at 50% 42%, #182238 0%, #070a11 100%);
+    min-height: 0; overflow: hidden;
+  }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .hud {
+    position: absolute; bottom: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between;
+    pointer-events: none; font-size: 11px; color: rgba(230,237,247,.9);
+  }
+  .hud span { background: rgba(8,11,18,.80); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.1); }
+
+  .diag-box {
+    height: 110px; border-top: 1px solid var(--border); background: #070a10;
+    padding: 8px 10px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; line-height: 1.42; white-space: pre-wrap;
+  }
+  .diag-box.ok { color: var(--green); }
+  .diag-box.err { color: var(--red); background: #190c11; }
+  .sym-bar {
+    padding: 6px 10px; border-top: 1px solid var(--border); background: var(--panel2);
+    font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>🧊 FTLC ↔ .NET 10 Parametric CAD / CSG Studio</span>
+    <span class="pill">C++23 SDF + Marching Tetrahedra · WebGL2 · .STL Export</span>
+  </div>
+  <div class="metrics">
+    <div class="metric"><span class="k">Active .so</span><span class="v violet" id="mVer">v1</span></div>
+    <div class="metric"><span class="k">FTLC Compile</span><span class="v green" id="mCompile">-- ms</span></div>
+    <div class="metric"><span class="k">Mesher</span><span class="v" id="mMesh">-- ms</span></div>
+    <div class="metric"><span class="k">Triangles</span><span class="v amber" id="mTris">--</span></div>
+    <div class="metric"><span class="k">.so Size</span><span class="v amber" id="mSize">-- KB</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: Live Editable C++23 CAD SDF Kernel & C# Models -->
+  <section class="pane">
+    <div class="pane-head">
+      <div class="tabs">
+        <button class="tab active" id="tabCpp" onclick="showTab('cpp')">cad_kernel.cpp (C++23)</button>
+        <button class="tab" id="tabCs" onclick="showTab('cs')">CadModels.cs (C#)</button>
+      </div>
+      <button class="btn primary" id="btnHotSwap" onclick="compileAndSwap()">⚡ Hot-Swap CAD (⌘S)</button>
+    </div>
+    <div class="toolbar">
+      <span style="font-size:11px;color:var(--muted)">Solid Models:</span>
+      <button class="btn active" id="p0" onclick="selectPreset(0)">⚙️ Bearing Flange</button>
+      <button class="btn" id="p1" onclick="selectPreset(1)">🔩 Helical Gear</button>
+      <button class="btn" id="p2" onclick="selectPreset(2)">🧊 CSG Cage</button>
+      <button class="btn" id="p3" onclick="selectPreset(3)">🍩 Gyroid Lattice</button>
+      <button class="btn danger" onclick="breakAbi()">💥 Break ABI</button>
+    </div>
+    <textarea class="code" id="editorCpp" spellcheck="false"></textarea>
+    <textarea class="code" id="editorCs" spellcheck="false" style="display:none"></textarea>
+  </section>
+
+  <!-- CENTER: Hardware-Accelerated 3D WebGL2 CAD Viewport -->
+  <section class="pane">
+    <div class="pane-head">
+      <div style="display:flex;gap:5px;align-items:center">
+        <button class="btn" id="btnSpin" onclick="toggleSpin()">⏸ Spin</button>
+        <button class="btn" id="btnWire" onclick="toggleWire()">🕸 Wireframe</button>
+        <button class="btn" id="btnMat" onclick="cycleMat()">🎨 Material: Titanium</button>
+      </div>
+      <a class="btn green" href="/api/export.stl" download="ftlc_cad_part.stl">💾 Export .STL</a>
+    </div>
+    <div class="sliders">
+      <div class="slider-item">
+        <label>Grid Res <b id="vRes">72³</b></label>
+        <input type="range" id="sRes" min="36" max="104" step="4" value="72" oninput="onParamChange()" />
+      </div>
+      <div class="slider-item">
+        <label>Fillet <b id="vFillet">0.09</b></label>
+        <input type="range" id="sFillet" min="0.005" max="0.26" step="0.005" value="0.09" oninput="onParamChange()" />
+      </div>
+      <div class="slider-item">
+        <label>Bore / Hole <b id="vHole">0.32</b></label>
+        <input type="range" id="sHole" min="0.12" max="0.62" step="0.01" value="0.32" oninput="onParamChange()" />
+      </div>
+      <div class="slider-item">
+        <label>Helical Twist <b id="vTwist">0.00</b></label>
+        <input type="range" id="sTwist" min="-1.6" max="1.6" step="0.05" value="0.0" oninput="onParamChange()" />
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="glcanvas"></canvas>
+      <div class="hud">
+        <span>Drag to orbit 3D solid · Scroll to zoom · Edit SDF in C++ &amp; press ⌘S</span>
+        <span id="hudStats">Watertight mesh ready</span>
+      </div>
+    </div>
+    <div class="diag-box ok" id="diagBox">Starting FTLC CAD kernel...</div>
+  </section>
+
+  <!-- RIGHT: Live Auto-Generated Interop.g.cs -->
+  <section class="pane">
+    <div class="pane-head">
+      <strong style="color:var(--violet)">Auto-Generated Interop.g.cs</strong>
+      <span style="color:var(--muted)">CadKernel : IDisposable</span>
+    </div>
+    <pre class="codeview" id="interopView">// waiting...</pre>
+    <div class="sym-bar" id="symBar">Exported ELF symbols: --</div>
+  </section>
+</main>
+
+<script>
+let origCpp = "", origCs = "";
+let preset = 0, spinning = true, wireframe = false, matIdx = 0;
+let yaw = 0.65, pitch = 0.48, dist = 3.9;
+let dragging = false, lx = 0, ly = 0;
+let vertexCount = 0, fetchTimer = null;
+
+const materials = [
+  { name: "Titanium",   base: [0.58, 0.68, 0.80], spec: [0.95, 0.98, 1.0], rim: [0.18, 0.65, 1.0] },
+  { name: "Machined Gold", base: [0.85, 0.64, 0.24], spec: [1.0, 0.92, 0.65], rim: [1.0, 0.45, 0.15] },
+  { name: "Anodized Cobalt", base: [0.16, 0.44, 0.92], spec: [0.75, 0.90, 1.0], rim: [0.10, 0.95, 0.85] },
+  { name: "Coral Resin", base: [0.90, 0.30, 0.36], spec: [1.0, 0.80, 0.82], rim: [0.95, 0.55, 0.25] },
+];
+
+// --- Minimal Raw WebGL2 3D CAD Shader (zero CDN dependencies!) ---
+const canvas = document.getElementById("glcanvas");
+const gl = canvas.getContext("webgl2", { antialias: true });
+
+const vsSrc = `#version 300 es
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+uniform mat4 uMVP;
+uniform mat4 uModel;
+out vec3 vPos;
+out vec3 vNorm;
+void main() {
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vPos = wp.xyz;
+  vNorm = normalize(mat3(uModel) * aNorm);
+  gl_Position = uMVP * wp;
+}`;
+
+const fsSrc = `#version 300 es
+precision highp float;
+in vec3 vPos;
+in vec3 vNorm;
+uniform vec3 uEye;
+uniform vec3 uBase;
+uniform vec3 uSpec;
+uniform vec3 uRim;
+uniform int uWire;
+out vec4 fragColor;
+void main() {
+  if (uWire == 1) {
+    fragColor = vec4(0.22, 0.82, 1.0, 0.95);
+    return;
+  }
+  vec3 N = normalize(vNorm);
+  if (!gl_FrontFacing) N = -N;
+  vec3 V = normalize(uEye - vPos);
+  vec3 L1 = normalize(vec3(2.4, 3.6, 2.8));
+  vec3 L2 = normalize(vec3(-3.0, 1.4, -2.2));
+  vec3 L3 = normalize(vec3(0.0, -2.5, 1.5));
+
+  float diff1 = max(dot(N, L1), 0.0);
+  float diff2 = max(dot(N, L2), 0.0) * 0.42;
+  float diff3 = max(dot(N, L3), 0.0) * 0.18;
+  vec3 H1 = normalize(L1 + V);
+  vec3 H2 = normalize(L2 + V);
+  float spec = pow(max(dot(N, H1), 0.0), 48.0) * 0.85 + pow(max(dot(N, H2), 0.0), 28.0) * 0.30;
+  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+
+  // Subtle CAD ambient occlusion from normal Y + height
+  float hemi = 0.22 + 0.16 * N.y;
+  vec3 col = uBase * (hemi + diff1 * 0.85 + diff2 + diff3) + uSpec * spec + uRim * (fresnel * 0.48);
+  // ACES-like tone mapping + gamma
+  col = col / (col + vec3(0.55)) * 1.42;
+  col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+  fragColor = vec4(col, 1.0);
+}`;
+
+function mkShader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, mkShader(gl.VERTEX_SHADER, vsSrc));
+gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, fsSrc));
+gl.linkProgram(prog);
+
+const vao = gl.createVertexArray();
+const vbo = gl.createBuffer();
+gl.bindVertexArray(vao);
+gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+gl.enableVertexAttribArray(0);
+gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+gl.enableVertexAttribArray(1);
+gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+
+// Minimal 4x4 matrix math
+function perspective(fov, aspect, near, far) {
+  const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
+  return new Float32Array([f / aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+}
+function lookAt(eye, tgt, up) {
+  let zx = eye[0]-tgt[0], zy = eye[1]-tgt[1], zz = eye[2]-tgt[2];
+  let l = Math.hypot(zx,zy,zz); zx/=l; zy/=l; zz/=l;
+  let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+  l = Math.hypot(xx,xy,xz); xx/=l; xy/=l; xz/=l;
+  let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+  return new Float32Array([
+    xx, yx, zx, 0,  xy, yy, zy, 0,  xz, yz, zz, 0,
+    -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
+  ]);
+}
+function mul(a, b) {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++)
+    for (let r = 0; r < 4; r++)
+      o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+  return o;
+}
+const ident = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+
+function drawGL() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.floor(canvas.clientWidth * dpr), ch = Math.floor(canvas.clientHeight * dpr);
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  gl.viewport(0, 0, cw, ch);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+
+  if (spinning && !dragging) yaw += 0.008;
+  if (vertexCount > 0) {
+    const eye = [Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist];
+    const mvp = mul(perspective(0.75, cw / Math.max(ch, 1), 0.1, 40.0), lookAt(eye, [0, 0, 0], [0, 1, 0]));
+    const mat = materials[matIdx];
+    gl.useProgram(prog);
+    gl.uniformMatrix4fv(gl.getUniformLocation(prog, "uMVP"), false, mvp);
+    gl.uniformMatrix4fv(gl.getUniformLocation(prog, "uModel"), false, ident);
+    gl.uniform3fv(gl.getUniformLocation(prog, "uEye"), eye);
+    gl.uniform3fv(gl.getUniformLocation(prog, "uBase"), mat.base);
+    gl.uniform3fv(gl.getUniformLocation(prog, "uSpec"), mat.spec);
+    gl.uniform3fv(gl.getUniformLocation(prog, "uRim"), mat.rim);
+    gl.uniform1i(gl.getUniformLocation(prog, "uWire"), wireframe ? 1 : 0);
+    gl.bindVertexArray(vao);
+    gl.drawArrays(wireframe ? gl.LINES : gl.TRIANGLES, 0, vertexCount);
+  }
+  requestAnimationFrame(drawGL);
+}
+
+async function fetchMesh() {
+  const res = document.getElementById("sRes").value;
+  const fillet = document.getElementById("sFillet").value;
+  const hole = document.getElementById("sHole").value;
+  const twist = document.getElementById("sTwist").value;
+  document.getElementById("vRes").textContent = `${res}³`;
+  document.getElementById("vFillet").textContent = parseFloat(fillet).toFixed(3);
+  document.getElementById("vHole").textContent = parseFloat(hole).toFixed(2);
+  document.getElementById("vTwist").textContent = parseFloat(twist).toFixed(2);
+
+  const resp = await fetch(`/api/mesh?preset=${preset}&res=${res}&fillet=${fillet}&hole=${hole}&twist=${twist}`);
+  const ms = parseFloat(resp.headers.get("X-Mesh-Ms") || "0");
+  const tris = parseInt(resp.headers.get("X-Triangles") || "0", 10);
+  const verts = parseInt(resp.headers.get("X-Vertices") || "0", 10);
+  const active = parseInt(resp.headers.get("X-Active-Cells") || "0", 10);
+  const vol = parseFloat(resp.headers.get("X-Volume") || "0");
+  const ver = resp.headers.get("X-Engine-Version") || "1";
+  const bytes = parseInt(resp.headers.get("X-So-Bytes") || "0", 10);
+
+  const buf = new Float32Array(await resp.arrayBuffer());
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, buf, gl.DYNAMIC_DRAW);
+  vertexCount = verts;
+
+  document.getElementById("mMesh").textContent = `${ms.toFixed(1)} ms`;
+  document.getElementById("mTris").textContent = tris.toLocaleString();
+  document.getElementById("mVer").textContent = `v${ver}`;
+  document.getElementById("mSize").textContent = `${(bytes / 1024).toFixed(1)} KB`;
+  document.getElementById("hudStats").textContent =
+    `${tris.toLocaleString()} tris · ${active.toLocaleString()} surface cells · vol ≈ ${(vol * 15.625).toFixed(1)} cm³`;
+}
+
+function onParamChange() {
+  clearTimeout(fetchTimer);
+  fetchTimer = setTimeout(fetchMesh, 25);
+}
+
+function selectPreset(p) {
+  preset = p;
+  for (let i = 0; i < 4; i++) document.getElementById("p" + i).classList.toggle("active", i === p);
+  if (p === 1) document.getElementById("sTwist").value = "0.55";
+  else document.getElementById("sTwist").value = "0.0";
+  fetchMesh();
+}
+
+function showTab(w) {
+  document.getElementById("editorCpp").style.display = w === "cpp" ? "" : "none";
+  document.getElementById("editorCs").style.display = w === "cs" ? "" : "none";
+  document.getElementById("tabCpp").classList.toggle("active", w === "cpp");
+  document.getElementById("tabCs").classList.toggle("active", w === "cs");
+}
+function toggleSpin() { spinning = !spinning; document.getElementById("btnSpin").textContent = spinning ? "⏸ Spin" : "▶ Spin"; }
+function toggleWire() { wireframe = !wireframe; document.getElementById("btnWire").classList.toggle("active", wireframe); }
+function cycleMat() { matIdx = (matIdx + 1) % materials.length; document.getElementById("btnMat").textContent = `🎨 Material: ${materials[matIdx].name}`; }
+
+function breakAbi() {
+  showTab("cs");
+  document.getElementById("editorCs").value = origCs.replace(
+    "public int Preset;",
+    "public int Preset;\n    public bool Hollow; // <-- Non-blittable C# bool caught by FTLC!"
+  );
+  compileAndSwap();
+}
+
+async function compileAndSwap() {
+  const btn = document.getElementById("btnHotSwap");
+  const diag = document.getElementById("diagBox");
+  btn.disabled = true; btn.textContent = "⏳ Compiling...";
+  try {
+    const resp = await fetch("/api/compile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        cpp: document.getElementById("editorCpp").value,
+        cs: document.getElementById("editorCs").value,
+      }),
+    });
+    const data = await resp.json();
+    document.getElementById("mCompile").textContent = `${data.compileMs.toFixed(2)} ms`;
+    document.getElementById("interopView").textContent = data.interopCs;
+    document.getElementById("symBar").textContent = `Exported ELF symbols (${data.symbols.length}): ${data.symbols.join(", ")}`;
+    diag.className = "diag-box " + (data.ok ? "ok" : "err");
+    diag.textContent = data.diagnostics;
+    if (data.ok) await fetchMesh();
+  } finally {
+    btn.disabled = false; btn.textContent = "⚡ Hot-Swap CAD (⌘S)";
+  }
+}
+
+canvas.addEventListener("mousedown", e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+window.addEventListener("mouseup", () => { dragging = false; });
+window.addEventListener("mousemove", e => {
+  if (!dragging) return;
+  yaw -= (e.clientX - lx) * 0.009;
+  pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - ly) * 0.009));
+  lx = e.clientX; ly = e.clientY;
+});
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  dist = Math.max(1.8, Math.min(8.5, dist * (e.deltaY > 0 ? 1.07 : 0.93)));
+}, { passive: false });
+window.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); compileAndSwap(); }
+});
+
+(async () => {
+  const resp = await fetch("/api/state");
+  const s = await resp.json();
+  origCpp = s.cpp; origCs = s.cs;
+  document.getElementById("editorCpp").value = s.cpp;
+  document.getElementById("editorCs").value = s.cs;
+  document.getElementById("interopView").textContent = s.interopCs;
+  document.getElementById("mCompile").textContent = `${s.compileMs.toFixed(2)} ms`;
+  document.getElementById("mVer").textContent = `v${s.version}`;
+  document.getElementById("mSize").textContent = `${(s.soBytes / 1024).toFixed(1)} KB`;
+  document.getElementById("symBar").textContent = `Exported ELF symbols (${s.symbols.length}): ${s.symbols.join(", ")}`;
+  document.getElementById("diagBox").textContent = `Ready! Initial FTLC 0.5.3 -shared CAD kernel compiled in ${s.compileMs.toFixed(2)} ms (${(s.soBytes/1024).toFixed(1)} KB, 0 external deps).`;
+  await fetchMesh();
+  drawGL();
+})();
+</script>
+</body>
+</html>

@@ -51,6 +51,9 @@ examples/
   vector-search/              # Off-heap C++23 HNSW vector search (0 MB GC heap, Alpine musl verified!)
   gfx-raytracer/              # 3D Ray Tracer + Julia Fractal Shader (82.6 FPS / 465 MRays/s!)
   live-studio/                # Interactive browser studio with ~10 ms C++23 live hot-reload!
+  fluid-sim/                  # Real-Time 2D SPH Fluid Lab (stateful off-heap particles + live hot-reload)
+  cad-csg/                    # Parametric CAD / CSG Solid Modeler + Marching Tetrahedra + WebGL2 + .STL export
+  robotics-ik/                # 6-DOF Jacobian DLS IK + APF Obstacle Avoidance + 64-Ray Wrist LiDAR (1 kHz, 0 B GC)
 docs/
   raytrace.png                # Rendered by examples/gfx-raytracer
   fractal.png                 # Rendered by examples/gfx-raytracer
@@ -88,11 +91,19 @@ cd ../vector-search && dotnet run -c Release
 cd ../gfx-raytracer && dotnet run -c Release
 ```
 
-### 3. Launch the Live Hot-Reload Browser Studio
+### 3. Launch the Interactive Hot-Reload Browser Studios
 ```bash
-cd examples/live-studio
-FTLC_PLUGINS="$FTLC_PLUGINS" dotnet run -c Release
-# Open http://localhost:5050 — orbit the 3D scene, edit C++23 live, press Cmd/Ctrl+S to hot-swap!
+# 3D Raytracer & Fractal Live Studio (http://localhost:5050)
+cd examples/live-studio && FTLC_PLUGINS="$FTLC_PLUGINS" dotnet run -c Release
+
+# Real-Time 2D SPH Fluid Simulation Lab (http://localhost:5051)
+cd examples/fluid-sim && FTLC_PLUGINS="$FTLC_PLUGINS" dotnet run -c Release
+
+# Parametric CAD / CSG Solid Modeler + Marching Tetrahedra + .STL Export (http://localhost:5052)
+cd examples/cad-csg && FTLC_PLUGINS="$FTLC_PLUGINS" dotnet run -c Release
+
+# Robotics 6-DOF Inverse Kinematics + 64-Ray LiDAR Studio (http://localhost:5053)
+cd examples/robotics-ik && FTLC_PLUGINS="$FTLC_PLUGINS" dotnet run -c Release
 ```
 
 ---
@@ -116,6 +127,7 @@ FTLC_PLUGINS="$FTLC_PLUGINS" dotnet run -c Release
 | **3D Ray Tracing (`1280×720`, 4× SSAA, 18.7M rays)** | **`40.2 ms` (`24.9 FPS`, `465.4 MRays/s`)** |
 | **Deep-Zoom Julia Fractal (`1280×720`, 185.5M iters)** | **`1.25×` faster 1T than .NET 10**, **`49.3 FPS`** via `Parallel.For` |
 | **50M serial P/Invoke calls** | **`1.08 ns/call`** (within `0.1 ns` of pure C# `[NoInlining]`) |
+| **6-DOF Robotics IK + APF Obstacle Avoidance (`1,000`-tick 1 kHz burst)** | **`0.19 µs/tick`**, **`0 B` GC alloc**, `25.4 KB .so` (`27.1 ms` hot-swap) |
 
 ---
 

@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """
-Apply two small patches to rysana-os/ftlc (tested on v0.5.2 and v0.5.3):
+Apply three small patches to rysana-os/ftlc (tested on v0.5.2 and v0.5.3):
   1. Fix src/plugin/view.cpp so `.derive` sees parameters of inline class methods (`f->lazy->params`).
   2. Add Linux x86-64 `-shared` ELF `.so` output (SysV DT_HASH + .dynsym + .dynstr, no DF_1_PIE, no _start).
+  3. Make `-shared` safe under multi-threaded host processes (.NET / glibc / musl):
+     - Demote `__thread` globals to RIP-relative `.bss`/`.data` under `-shared` (never touch host `%fs:` TCB)
+     - Skip `rtmemo` precompiled executable runtime blobs under `-shared`
+     - Guard FTLC's built-in `malloc.c` allocator entry points with a deadlock-free spinlock (`__ftl_spin_lock`)
 
 Usage:
   python3 patches/apply_ftlc_patches.py /path/to/ftlc
@@ -101,6 +105,11 @@ patch(
     "    if (img.link.pie) emit_relocate(img);\n",
     "    if (img.link.pie && !opts_.shared) emit_relocate(img);\n",
 )
+patch(
+    "src/arch/x64/codegen.cpp",
+    "    if (!fm || !(fm->image || !fm->record.empty() || all) || opts_.debug || opts_.symbols || (!f.c_runtime && !all) || f.profiled\n",
+    "    if (!fm || !(fm->image || !fm->record.empty() || all) || opts_.debug || opts_.symbols || opts_.shared || (!f.c_runtime && !all) || f.profiled\n",
+)
 
 # 7. src/driver/main.cpp: accept -shared, set pie+reactor+shared, clear prog.main, pass through
 patch(
@@ -131,7 +140,7 @@ patch(
 patch(
     "src/driver/main.cpp",
     "    mod.reactor = opt.reactor;\n",
-    "    mod.reactor = opt.reactor;\n    mod.shared = opt.link.shared;\n",
+    "    mod.reactor = opt.reactor;\n    mod.shared = opt.link.shared;\n    if (mod.shared)\n        for (auto& gl : mod.globals) gl.tls = false;\n",
 )
 patch(
     "src/driver/main.cpp",
@@ -329,6 +338,330 @@ patch(
     "src/os/linux/elf.cpp",
     "    if (img.pie) segment(pt_phdr, pf_r, 64, 64, headers * 56, headers * 56, 8);\n",
     "    if (img.pie && !img.shared) segment(pt_phdr, pf_r, 64, 64, headers * 56, headers * 56, 8);\n",
+)
+
+# 9. src/rt/runtime/malloc.c: deadlock-free global spinlock around allocator entry points
+#    (required when -shared demotes __thread allocator state so concurrent host threads can safely new/delete/vector)
+patch(
+    "src/rt/runtime/malloc.c",
+    "long __ftl_heap_key;\n",
+    "long __ftl_heap_key;\nint __ftl_shared_alloc_lock;\nstatic void* __ftl_malloc_nl(unsigned long n);\nstatic void __ftl_free_nl(void* p);\nstatic char* __ftl_alloc_nl(long n);\n",
+)
+patch(
+    "src/rt/runtime/malloc.c",
+    """void* malloc(unsigned long n) {
+  if (n <= 1024) {
+    long c = (long)((n + 15) >> 4);
+    char* p = __ftl_free_lists[c];
+    if (p) {
+      if (__FTL_HARD) __ftl_pop(&__ftl_free_lists[c], p);
+      else __ftl_free_lists[c] = *(char**)p;
+      return p;
+    }
+  }
+  return __ftl_malloc_slow(n);
+}""",
+    """static void* __ftl_malloc_nl(unsigned long n) {
+  if (n <= 1024) {
+    long c = (long)((n + 15) >> 4);
+    char* p = __ftl_free_lists[c];
+    if (p) {
+      if (__FTL_HARD) __ftl_pop(&__ftl_free_lists[c], p);
+      else __ftl_free_lists[c] = *(char**)p;
+      return p;
+    }
+  }
+  return __ftl_malloc_slow(n);
+}
+void* malloc(unsigned long n) {
+  __ftl_spin_lock(&__ftl_shared_alloc_lock);
+  void* r = __ftl_malloc_nl(n);
+  __ftl_spin_unlock(&__ftl_shared_alloc_lock);
+  return r;
+}""",
+)
+patch(
+    "src/rt/runtime/malloc.c",
+    """  } else if (cls == 254) {
+    void free(void* p);
+    free(c - sz);
+  }""",
+    """  } else if (cls == 254) {
+    __ftl_free_nl(c - sz);
+  }""",
+)
+patch(
+    "src/rt/runtime/malloc.c",
+    """void free(void* p) {
+  if (!p) return;""",
+    """static void __ftl_free_nl(void* p) {
+  if (!p) return;""",
+)
+patch(
+    "src/rt/runtime/malloc.c",
+    """  __ftl_free_lists[hc] = c;
+}
+char* __ftl_alloc(long n) {""",
+    """  __ftl_free_lists[hc] = c;
+}
+void free(void* p) {
+  if (!p) return;
+  __ftl_spin_lock(&__ftl_shared_alloc_lock);
+  __ftl_free_nl(p);
+  __ftl_spin_unlock(&__ftl_shared_alloc_lock);
+}
+static char* __ftl_alloc_nl(long n) {""",
+)
+patch(
+    "src/rt/runtime/malloc.c",
+    """  if (!__ftl_last_block_zeroed) memset(p, 0, (unsigned long)(n < __FTL_BIG_KEEP ? n : __FTL_BIG_KEEP));
+  return p;
+}
+char* __ftl_alloc_raw(long n) {""",
+    """  if (!__ftl_last_block_zeroed) memset(p, 0, (unsigned long)(n < __FTL_BIG_KEEP ? n : __FTL_BIG_KEEP));
+  return p;
+}
+char* __ftl_alloc(long n) {
+  __ftl_spin_lock(&__ftl_shared_alloc_lock);
+  char* r = __ftl_alloc_nl(n);
+  __ftl_spin_unlock(&__ftl_shared_alloc_lock);
+  return r;
+}
+char* __ftl_alloc_raw(long n) {""",
+)
+patch(
+    "src/rt/runtime/malloc.c",
+    """char* __ftl_node_take(long n) {
+  if ((unsigned long)n <= 1024) {
+    long c = n > 0 ? (n + 15) >> 4 : 1;
+    char* p = __ftl_free_lists[c];
+    if (p) {
+      if (__FTL_HARD) __ftl_pop(&__ftl_free_lists[c], p);
+      else __ftl_free_lists[c] = *(char**)p;
+      return p;
+    }
+    p = __ftl_run_next[c];
+    if (p && p + (c << 4) <= __ftl_run_end[c]) {
+      __ftl_run_next[c] = p + (c << 4);
+      __ftl_mem_live += c << 4;
+      return p;
+    }
+  }
+  return __ftl_alloc(n);
+}
+__attribute__((noinline)) char* __ftl_node_alloc(long n) {
+  if ((unsigned long)(n - 1) < 1024) {
+    long c = (n + 15) >> 4;
+    char* p = __ftl_run_next[c];
+    if (!__ftl_free_lists[c] && p && p + (c << 4) <= __ftl_run_end[c]) {
+      __ftl_run_next[c] = p + (c << 4);
+      __ftl_mem_live += c << 4;
+      return p;
+    }
+  }
+  return __ftl_alloc(n);
+}
+void __ftl_node_free(char* p, long n) {
+  if (!p) return;
+  if ((unsigned long)(n - 1) >= 1024) {
+    free(p);
+    return;
+  }
+  long c = (n + 15) >> 4;
+  if (__FTL_HARD) __ftl_protect(p, __ftl_free_lists[c]);
+  else *(char**)p = __ftl_free_lists[c];
+  __ftl_free_lists[c] = p;
+  if (__builtin_ftl_threads_used() && __ftl_threaded && (__ftl_node_freed[c] += c << 4) > 524288) {
+    __ftl_node_freed[c] = 0;
+    __FTL_SPARE_LOCK();
+    *(char**)(p + 8) = __ftl_spare_lists[c];
+    __ftl_spare_lists[c] = p;
+    __FTL_SPARE_UNLOCK();
+    __ftl_free_lists[c] = 0;
+  }
+}""",
+    """static char* __ftl_node_take_nl(long n) {
+  if ((unsigned long)n <= 1024) {
+    long c = n > 0 ? (n + 15) >> 4 : 1;
+    char* p = __ftl_free_lists[c];
+    if (p) {
+      if (__FTL_HARD) __ftl_pop(&__ftl_free_lists[c], p);
+      else __ftl_free_lists[c] = *(char**)p;
+      return p;
+    }
+    p = __ftl_run_next[c];
+    if (p && p + (c << 4) <= __ftl_run_end[c]) {
+      __ftl_run_next[c] = p + (c << 4);
+      __ftl_mem_live += c << 4;
+      return p;
+    }
+  }
+  return __ftl_alloc_nl(n);
+}
+char* __ftl_node_take(long n) {
+  __ftl_spin_lock(&__ftl_shared_alloc_lock);
+  char* r = __ftl_node_take_nl(n);
+  __ftl_spin_unlock(&__ftl_shared_alloc_lock);
+  return r;
+}
+static char* __ftl_node_alloc_nl(long n) {
+  if ((unsigned long)(n - 1) < 1024) {
+    long c = (n + 15) >> 4;
+    char* p = __ftl_run_next[c];
+    if (!__ftl_free_lists[c] && p && p + (c << 4) <= __ftl_run_end[c]) {
+      __ftl_run_next[c] = p + (c << 4);
+      __ftl_mem_live += c << 4;
+      return p;
+    }
+  }
+  return __ftl_alloc_nl(n);
+}
+__attribute__((noinline)) char* __ftl_node_alloc(long n) {
+  __ftl_spin_lock(&__ftl_shared_alloc_lock);
+  char* r = __ftl_node_alloc_nl(n);
+  __ftl_spin_unlock(&__ftl_shared_alloc_lock);
+  return r;
+}
+static void __ftl_node_free_nl(char* p, long n) {
+  if (!p) return;
+  if ((unsigned long)(n - 1) >= 1024) {
+    __ftl_free_nl(p);
+    return;
+  }
+  long c = (n + 15) >> 4;
+  if (__FTL_HARD) __ftl_protect(p, __ftl_free_lists[c]);
+  else *(char**)p = __ftl_free_lists[c];
+  __ftl_free_lists[c] = p;
+  if (__builtin_ftl_threads_used() && __ftl_threaded && (__ftl_node_freed[c] += c << 4) > 524288) {
+    __ftl_node_freed[c] = 0;
+    __FTL_SPARE_LOCK();
+    *(char**)(p + 8) = __ftl_spare_lists[c];
+    __ftl_spare_lists[c] = p;
+    __FTL_SPARE_UNLOCK();
+    __ftl_free_lists[c] = 0;
+  }
+}
+void __ftl_node_free(char* p, long n) {
+  if (!p) return;
+  __ftl_spin_lock(&__ftl_shared_alloc_lock);
+  __ftl_node_free_nl(p, n);
+  __ftl_spin_unlock(&__ftl_shared_alloc_lock);
+}""",
+)
+patch(
+    "src/rt/runtime/malloc.c",
+    """void* calloc(unsigned long n, unsigned long m) {
+  unsigned long t = n * m;
+  if ((m && t / m != n) || t > 0x7fffffffffffUL) { errno = 12; return 0; }
+  if (t <= 1024 && __ftl_free_lists[(t + 15) >> 4]) return __ftl_alloc((long)t);
+  char* p = (char*)__ftl_malloc_slow(t);
+  if (!p) { errno = 12; return 0; }
+  if (!__ftl_last_block_zeroed) memset(p, 0, t < __FTL_BIG_KEEP ? t : __FTL_BIG_KEEP);
+  return p;
+}
+_Alignas(16) char __ftl_exc_spare[4][512];
+int __ftl_exc_turn;
+char* __ftl_alloc_exc(long n) {
+  if ((unsigned long)n <= 1024 && __ftl_free_lists[(n + 15) >> 4]) return __ftl_alloc(n);
+  char* p = (char*)__ftl_malloc_slow((unsigned long)n);
+  if (p) return __ftl_last_block_zeroed ? p : (char*)memset(p, 0, (unsigned long)n);
+  if (n > 496) __ftl_out_of_memory();
+  p = __ftl_exc_spare[__FTL_XADD4(&__ftl_exc_turn, 1) & 3] + 16;
+  return (char*)memset(p, 0, 496);
+}""",
+    """static void* __ftl_calloc_nl(unsigned long n, unsigned long m) {
+  unsigned long t = n * m;
+  if ((m && t / m != n) || t > 0x7fffffffffffUL) { errno = 12; return 0; }
+  if (t <= 1024 && __ftl_free_lists[(t + 15) >> 4]) return __ftl_alloc_nl((long)t);
+  char* p = (char*)__ftl_malloc_slow(t);
+  if (!p) { errno = 12; return 0; }
+  if (!__ftl_last_block_zeroed) memset(p, 0, t < __FTL_BIG_KEEP ? t : __FTL_BIG_KEEP);
+  return p;
+}
+void* calloc(unsigned long n, unsigned long m) {
+  __ftl_spin_lock(&__ftl_shared_alloc_lock);
+  void* r = __ftl_calloc_nl(n, m);
+  __ftl_spin_unlock(&__ftl_shared_alloc_lock);
+  return r;
+}
+_Alignas(16) char __ftl_exc_spare[4][512];
+int __ftl_exc_turn;
+static char* __ftl_alloc_exc_nl(long n) {
+  if ((unsigned long)n <= 1024 && __ftl_free_lists[(n + 15) >> 4]) return __ftl_alloc_nl(n);
+  char* p = (char*)__ftl_malloc_slow((unsigned long)n);
+  if (p) return __ftl_last_block_zeroed ? p : (char*)memset(p, 0, (unsigned long)n);
+  if (n > 496) __ftl_out_of_memory();
+  p = __ftl_exc_spare[__FTL_XADD4(&__ftl_exc_turn, 1) & 3] + 16;
+  return (char*)memset(p, 0, 496);
+}
+char* __ftl_alloc_exc(long n) {
+  __ftl_spin_lock(&__ftl_shared_alloc_lock);
+  char* r = __ftl_alloc_exc_nl(n);
+  __ftl_spin_unlock(&__ftl_shared_alloc_lock);
+  return r;
+}""",
+)
+patch(
+    "src/rt/runtime/malloc.c",
+    """void* realloc(void* p, unsigned long n) {
+  if (!p) return malloc(n);
+  if (!n) {
+    free(p);
+    return 0;
+  }
+  if (n > 0x7fffffffffffUL) { errno = 12; return 0; }
+  char* c = (char*)p;
+  long hc = __ftl_hl_class(c);
+  if (hc) {
+    long old = hc << 4;
+    if ((long)n <= old && (old <= 128 || (long)n > old / 2)) return p;
+    void* q = malloc(n);
+    if (!q) return (long)n <= old ? p : 0;
+    memcpy(q, p, (unsigned long)(old < (long)n ? old : (long)n));
+    free(p);
+    return q;
+  }""",
+    """static void* __ftl_realloc_nl(void* p, unsigned long n) {
+  if (!p) return __ftl_malloc_nl(n);
+  if (!n) {
+    __ftl_free_nl(p);
+    return 0;
+  }
+  if (n > 0x7fffffffffffUL) { errno = 12; return 0; }
+  char* c = (char*)p;
+  long hc = __ftl_hl_class(c);
+  if (hc) {
+    long old = hc << 4;
+    if ((long)n <= old && (old <= 128 || (long)n > old / 2)) return p;
+    void* q = __ftl_malloc_nl(n);
+    if (!q) return (long)n <= old ? p : 0;
+    memcpy(q, p, (unsigned long)(old < (long)n ? old : (long)n));
+    __ftl_free_nl(p);
+    return q;
+  }""",
+)
+patch(
+    "src/rt/runtime/malloc.c",
+    """copy:;
+  void* q = malloc(n);
+  if (!q) return (long)n <= old ? p : 0;
+  memcpy(q, p, (unsigned long)(old < (long)n ? old : (long)n));
+  free(p);
+  return q;
+}""",
+    """copy:;
+  void* q = __ftl_malloc_nl(n);
+  if (!q) return (long)n <= old ? p : 0;
+  memcpy(q, p, (unsigned long)(old < (long)n ? old : (long)n));
+  __ftl_free_nl(p);
+  return q;
+}
+void* realloc(void* p, unsigned long n) {
+  __ftl_spin_lock(&__ftl_shared_alloc_lock);
+  void* r = __ftl_realloc_nl(p, n);
+  __ftl_spin_unlock(&__ftl_shared_alloc_lock);
+  return r;
+}""",
 )
 
 print("All FTLC patches applied cleanly!")

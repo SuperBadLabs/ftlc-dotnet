@@ -2,6 +2,8 @@
 
 **Bi-directional C++23 ↔ .NET 10 interop plugin for [FTLC](https://github.com/rysana-os/ftlc)** — with compile-time ABI verification, zero-boilerplate C# `[LibraryImport]` + `IDisposable` RAII codegen, MSBuild `dotnet run` integration, and millisecond C++23 hot-reload.
 
+> 📊 **Full Empirical Analysis:** See [`docs/BENCHMARK_REPORT.md`](docs/BENCHMARK_REPORT.md) for visual SVG charts, multi-threaded Pure C# vs FTLC `-O3` vs `g++ -O3` stress tables, the TLS/allocator concurrency postmortem, and an honest backend architecture decision matrix.
+
 | 3D Ray-Traced Studio Scene (`1280×720`, 4× SSAA, 465 MRays/s) | Smooth-Shaded Cosmic Julia Fractal (`1280×720`, 185.5M iters/frame) |
 |---|---|
 | ![3D Ray-Traced Studio Scene](docs/raytrace.png) | ![Cosmic Julia Fractal](docs/fractal.png) |

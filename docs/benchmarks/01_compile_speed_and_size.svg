@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 474" width="760" height="322" role="img" aria-label="1. Compile Speed &amp; Zero-Dependency Binary Footprint">
+  <defs>
+    <linearGradient id="gFtlc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <linearGradient id="gCsEx" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="gCsId" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="gGcc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dc2626"/><stop offset="100%" stop-color="#f87171"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f141c"/><stop offset="100%" stop-color="#0b0f14"/>
+    </linearGradient>
+  </defs>
+  <rect width="1120" height="474" rx="14" fill="url(#bgGrad)" stroke="#30363d" stroke-width="1.5"/>
+  <text x="32" y="38" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="700">1. Compile Speed &amp; Zero-Dependency Binary Footprint</text>
+  <text x="32" y="61" fill="#8b949e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">FTLC -shared -O3 compiles full C++23 kernels with .cs import + ABI checks in 7–9 ms (41–47× faster than g++ -O3)</text>
+  <line x1="32" y1="76" x2="1088" y2="76" stroke="#30363d" stroke-width="1"/>
+  <rect x="32" y="96" width="580" height="334" rx="10" fill="#161b22" stroke="#30363d"/>
+<text x="52" y="124" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700">Native C++23 → Linux .so Compile Time (Lower is Better)</text>
+<text x="52" y="143" fill="#8b949e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Includes __import(".cs"), ABI .check, C# Interop.g.cs codegen &amp; ELF -shared emit</text>
+<rect x="52" y="158" width="12" height="12" rx="3" fill="url(#gFtlc)"/>
+<text x="70" y="168" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">FTLC -shared -O3</text>
+<rect x="200" y="158" width="12" height="12" rx="3" fill="url(#gGcc)"/>
+<text x="218" y="168" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">g++ -O3 -shared -fPIC (same kernel)</text>
+<text x="52" y="214" fill="#f0f6fc" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12.5" font-weight="600">robot_ik.cpp</text>
+<rect x="176" y="196" width="8.0" height="20" rx="4" fill="url(#gFtlc)"/>
+<text x="192.0" y="210.5" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">7.1 ms</text>
+<rect x="258.0" y="195.0" width="98.0" height="22" rx="11" fill="#134e4a"/><text x="307.0" y="210.0" text-anchor="middle" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">41.5× faster</text>
+<rect x="176" y="222" width="203.5" height="20" rx="4" fill="url(#gGcc)"/>
+<text x="387.5" y="236.5" fill="#a78bfa" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="600">295.4 ms</text>
+<line x1="52" y1="256" x2="592" y2="256" stroke="#21262d" stroke-width="1"/>
+<text x="52" y="290" fill="#f0f6fc" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12.5" font-weight="600">cad_kernel.cpp</text>
+<rect x="176" y="272" width="8.0" height="20" rx="4" fill="url(#gFtlc)"/>
+<text x="192.0" y="286.5" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">8.9 ms</text>
+<rect x="258.0" y="271.0" width="98.0" height="22" rx="11" fill="#134e4a"/><text x="307.0" y="286.0" text-anchor="middle" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">41.9× faster</text>
+<rect x="176" y="298" width="256.6" height="20" rx="4" fill="url(#gGcc)"/>
+<text x="440.6" y="312.5" fill="#a78bfa" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="600">372.5 ms</text>
+<line x1="52" y1="332" x2="592" y2="332" stroke="#21262d" stroke-width="1"/>
+<text x="52" y="366" fill="#f0f6fc" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12.5" font-weight="600">fluid_sim.cpp</text>
+<rect x="176" y="348" width="8.0" height="20" rx="4" fill="url(#gFtlc)"/>
+<text x="192.0" y="362.5" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">9.1 ms</text>
+<rect x="258.0" y="347.0" width="98.0" height="22" rx="11" fill="#134e4a"/><text x="307.0" y="362.0" text-anchor="middle" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">47.5× faster</text>
+<rect x="176" y="374" width="299.0" height="20" rx="4" fill="url(#gGcc)"/>
+<text x="483.0" y="388.5" fill="#a78bfa" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="600">434.0 ms</text>
+<rect x="632" y="96" width="456" height="334" rx="10" fill="#161b22" stroke="#30363d"/>
+<text x="652" y="124" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700">Emitted .so Size &amp; External Dependencies</text>
+<text x="652" y="143" fill="#8b949e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Standalone ELF x86-64 shared libraries (0 DT_NEEDED)</text>
+<text x="652" y="188" fill="#f0f6fc" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5">librobot_ftlc.so</text>
+<rect x="772" y="174" width="103.6" height="16" rx="4" fill="url(#gFtlc)"/>
+<text x="881.6" y="186" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">25.9 KB</text>
+<rect x="772" y="194" width="114.0" height="11" rx="3" fill="url(#gGcc)" opacity="0.8"/>
+<text x="892.0" y="203" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">28.5 KB (g++)</text>
+<text x="652" y="242" fill="#f0f6fc" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5">libfluid_ftlc.so</text>
+<rect x="772" y="228" width="104.0" height="16" rx="4" fill="url(#gFtlc)"/>
+<text x="882.0" y="240" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">26.0 KB</text>
+<rect x="772" y="248" width="128.8" height="11" rx="3" fill="url(#gGcc)" opacity="0.8"/>
+<text x="906.8" y="257" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">32.2 KB (g++)</text>
+<text x="652" y="296" fill="#f0f6fc" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5">libcad_ftlc.so</text>
+<rect x="772" y="282" width="138.4" height="16" rx="4" fill="url(#gFtlc)"/>
+<text x="916.4" y="294" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">34.6 KB</text>
+<rect x="772" y="302" width="144.4" height="11" rx="3" fill="url(#gGcc)" opacity="0.8"/>
+<text x="922.4" y="311" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">36.1 KB (g++)</text>
+<text x="652" y="350" fill="#f0f6fc" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5">libhnsw_ftlc.so</text>
+<rect x="772" y="336" width="148.0" height="16" rx="4" fill="url(#gFtlc)"/>
+<text x="926.0" y="348" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">37.0 KB</text>
+<rect x="772.0" y="355.0" width="126.0" height="22" rx="11" fill="#064e3b"/><text x="835.0" y="370.0" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Alpine musl OK</text>
+<rect x="652" y="388" width="416" height="28" rx="6" fill="#1c222b" stroke="#30363d"/>
+<text x="860" y="406" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5">Ubuntu glibc build runs unmodified on Alpine 3.21 musl!</text>
+  <text x="1088" y="462" text-anchor="end" fill="#6e7681" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">HeMan · Ryzen 9 9950X3D · .NET 10.0.16 Server GC · ftlc 0.5.3 · SuperBadLabs/ftlc-dotnet</text>
+</svg>

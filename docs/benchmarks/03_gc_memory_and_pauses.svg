@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 574" width="760" height="390" role="img" aria-label="3. Memory Footprint, GC Churn &amp; Blocking Gen 2 Pause Impact">
+  <defs>
+    <linearGradient id="gFtlc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <linearGradient id="gCsEx" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="gCsId" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="gGcc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dc2626"/><stop offset="100%" stop-color="#f87171"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f141c"/><stop offset="100%" stop-color="#0b0f14"/>
+    </linearGradient>
+  </defs>
+  <rect width="1120" height="574" rx="14" fill="url(#bgGrad)" stroke="#30363d" stroke-width="1.5"/>
+  <text x="32" y="38" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="700">3. Memory Footprint, GC Churn &amp; Blocking Gen 2 Pause Impact</text>
+  <text x="32" y="61" fill="#8b949e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">Where off-heap C++23 interop wins decisively: eliminating LOH spikes, pointer-graph GC pauses, and managed heap bloat</text>
+  <line x1="32" y1="76" x2="1088" y2="76" stroke="#30363d" stroke-width="1"/>
+  <rect x="32" y="96" width="518" height="210" rx="10" fill="#161b22" stroke="#30363d"/>
+<rect x="570" y="96" width="518" height="210" rx="10" fill="#161b22" stroke="#30363d"/>
+<rect x="32" y="324" width="518" height="208" rx="10" fill="#161b22" stroke="#30363d"/>
+<rect x="570" y="324" width="518" height="208" rx="10" fill="#161b22" stroke="#30363d"/>
+<text x="52" y="124" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">A. .NET Managed Allocations Under Stress (MB)</text>
+<text x="52" y="142" fill="#8b949e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Idiomatic C# triggers heavy LOH/Gen2 churn vs 0 MB in off-heap C++23</text>
+<text x="52" y="175" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">CAD/CSG (64 meshes)</text>
+<rect x="200" y="162" width="230" height="15" rx="4" fill="url(#gRed)"/>
+<text x="438" y="174" fill="#f87171" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">1,664 MB (C#)</text>
+<rect x="200" y="181" width="6" height="12" rx="3" fill="url(#gFtlc)"/>
+<text x="214" y="191" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11" font-weight="700">0 MB (FTLC Off-Heap)</text>
+<text x="52" y="219" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">SPH Fluid (8 worlds)</text>
+<rect x="200" y="206" width="150" height="15" rx="4" fill="url(#gRed)"/>
+<text x="358" y="218" fill="#f87171" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">156 MB (C#)</text>
+<rect x="200" y="225" width="6" height="12" rx="3" fill="url(#gFtlc)"/>
+<text x="214" y="235" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11" font-weight="700">0 MB (FTLC Off-Heap)</text>
+<text x="52" y="263" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">HNSW (1,000 queries)</text>
+<rect x="200" y="250" width="80" height="15" rx="4" fill="url(#gRed)"/>
+<text x="288" y="262" fill="#f87171" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">12.8 MB (C#)</text>
+<rect x="200" y="269" width="6" height="12" rx="3" fill="url(#gFtlc)"/>
+<text x="214" y="279" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11" font-weight="700">0.0 MB (FTLC Off-Heap)</text>
+<text x="590" y="124" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">B. Resident .NET Managed Heap Size (MB)</text>
+<text x="590" y="142" fill="#8b949e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Live simulation/index working sets moved 100% off the CLR GC heap</text>
+<text x="590" y="179" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">64 Live CAD Sessions</text>
+<rect x="742" y="166" width="192" height="18" rx="4" fill="url(#gCsId)"/>
+<text x="942" y="179" fill="#f59e0b" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">824 MB ON-heap</text>
+<rect x="742" y="189" width="6" height="14" rx="3" fill="url(#gFtlc)"/>
+<text x="756" y="200" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">0 MB OFF-heap (8-byte handle)</text>
+<text x="590" y="241" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">HNSW 40k × 384-dim</text>
+<rect x="742" y="228" width="86" height="18" rx="4" fill="url(#gCsId)"/>
+<text x="836" y="241" fill="#f59e0b" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">73.7 MB ON-heap</text>
+<rect x="742" y="251" width="6" height="14" rx="3" fill="url(#gFtlc)"/>
+<text x="756" y="262" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">0.0 MB OFF-heap (8-byte handle)</text>
+<text x="52" y="352" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">C. Blocking Gen 2 GC Pause (Pointer Graph vs Flat Structs)</text>
+<text x="52" y="370" fill="#8b949e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">GC must trace object pointers (HNSW), while flat value arrays scan faster</text>
+<text x="52" y="406" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">HNSW Graph (float[][])</text>
+<rect x="218" y="392" width="207.6" height="18" rx="4" fill="url(#gRed)"/>
+<text x="433.6" y="405" fill="#f87171" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">6.77 ms (C#)</text>
+<rect x="218" y="416" width="8.0" height="16" rx="4" fill="url(#gFtlc)"/>
+<text x="234.0" y="428" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">0.24 ms</text>
+<rect x="300.0" y="413.0" width="108.0" height="22" rx="11" fill="#064e3b"/><text x="354.0" y="428.0" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">28.2× shorter</text>
+<text x="52" y="472" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">64 CAD (Vertex[] flat)</text>
+<rect x="218" y="458" width="44.2" height="18" rx="4" fill="url(#gRed)"/>
+<text x="270.2" y="471" fill="#f87171" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">1.44 ms (C#)</text>
+<rect x="218" y="482" width="10.4" height="16" rx="4" fill="url(#gFtlc)"/>
+<text x="236.4" y="494" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">0.34 ms</text>
+<rect x="302.4" y="479.0" width="108.0" height="22" rx="11" fill="#064e3b"/><text x="356.4" y="494.0" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">4.2× shorter</text>
+<text x="590" y="352" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">D. Killer Use Case: Off-Heap HNSW Vector Search</text>
+<text x="590" y="370" fill="#8b949e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">40,000 × 384-dim embeddings · 37 KB .so · verified on Alpine 3.21 musl</text>
+<text x="590" y="405" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">Pure C# HNSW</text>
+<rect x="716" y="392" width="155" height="20" rx="4" fill="url(#gCsEx)"/>
+<text x="879" y="406" fill="#60a5fa" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">8,711 QPS</text>
+<text x="716" y="426" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">p50: 122 µs · p99: 175 µs · 13.4 KB/query</text>
+<text x="590" y="458" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">FTLC Off-Heap</text>
+<rect x="716" y="445" width="238" height="20" rx="4" fill="url(#gFtlc)"/>
+<text x="962" y="459" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">13,347 QPS</text>
+<text x="716" y="479" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">p50: 76 µs · p99: 111 µs · 0.0 B/query (1.53×)</text>
+<rect x="590.0" y="496.0" width="145.0" height="22" rx="11" fill="#064e3b"/><text x="662.5" y="511.0" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">28.2× shorter Gen2</text>
+<rect x="745.0" y="496.0" width="138.0" height="22" rx="11" fill="#134e4a"/><text x="814.0" y="511.0" text-anchor="middle" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">1.53× higher QPS</text>
+<rect x="893.0" y="496.0" width="138.0" height="22" rx="11" fill="#1e3a5f"/><text x="962.0" y="511.0" text-anchor="middle" fill="#60a5fa" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">0.00 MB GC Heap</text>
+  <text x="1088" y="562" text-anchor="end" fill="#6e7681" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">HeMan · Ryzen 9 9950X3D · .NET 10.0.16 Server GC · ftlc 0.5.3 · SuperBadLabs/ftlc-dotnet</text>
+</svg>

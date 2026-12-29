@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 532" width="760" height="361" role="img" aria-label="2. Multi-Threaded Compute Throughput — Pure C# (.NET 10) vs FTLC -O3 vs g++ -O3">
+  <defs>
+    <linearGradient id="gFtlc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <linearGradient id="gCsEx" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="gCsId" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="gGcc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dc2626"/><stop offset="100%" stop-color="#f87171"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f141c"/><stop offset="100%" stop-color="#0b0f14"/>
+    </linearGradient>
+  </defs>
+  <rect width="1120" height="532" rx="14" fill="url(#bgGrad)" stroke="#30363d" stroke-width="1.5"/>
+  <text x="32" y="38" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="700">2. Multi-Threaded Compute Throughput — Pure C# (.NET 10) vs FTLC -O3 vs g++ -O3</text>
+  <text x="32" y="61" fill="#8b949e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">All 3 kernels verified byte-for-byte numerically identical across 8–16 concurrent Server GC threads (0 crashes with allocator lock)</text>
+  <line x1="32" y1="76" x2="1088" y2="76" stroke="#30363d" stroke-width="1"/>
+  <rect x="32" y="92" width="13" height="13" rx="3" fill="url(#gCsId)"/>
+<text x="51" y="103" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Pure C# (Idiomatic)</text>
+<rect x="222.5" y="92" width="13" height="13" rx="3" fill="url(#gCsEx)"/>
+<text x="241.5" y="103" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Pure C# (Expert Zero-Alloc)</text>
+<rect x="473.0" y="92" width="13" height="13" rx="3" fill="url(#gFtlc)"/>
+<text x="492.0" y="103" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">FTLC C++23 -O3 (.so)</text>
+<rect x="671.0" y="92" width="13" height="13" rx="3" fill="url(#gGcc)"/>
+<text x="690.0" y="103" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">g++ -O3 (.so reference)</text>
+<rect x="32" y="122" width="340" height="366" rx="10" fill="#161b22" stroke="#30363d"/>
+<text x="50" y="150" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">Bench 1 · 6-DOF Robotics IK</text>
+<text x="50" y="168" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">16 threads × 100k = 1.6M ticks · err=0.1126</text>
+<text x="50" y="190" fill="#6e7681" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Throughput (MT/s · Higher is Better)</text>
+<text x="50" y="220" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">Pure C# Expert</text>
+<text x="354" y="220" text-anchor="end" fill="#60a5fa" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">45.5 MT/s</text>
+<rect x="50" y="226" width="296" height="15" rx="4" fill="#21262d"/>
+<rect x="50" y="226" width="217.2" height="15" rx="4" fill="url(#gCsEx)"/>
+<text x="50" y="253" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">35.1 ms</text>
+<text x="50" y="286" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">FTLC C++23 -O3</text>
+<text x="354" y="286" text-anchor="end" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">53.6 MT/s</text>
+<rect x="50" y="292" width="296" height="15" rx="4" fill="#21262d"/>
+<rect x="50" y="292" width="255.9" height="15" rx="4" fill="url(#gFtlc)"/>
+<text x="50" y="319" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">29.9 ms</text>
+<text x="50" y="352" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">g++ -O3 ref</text>
+<text x="354" y="352" text-anchor="end" fill="#a78bfa" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">28.9 MT/s</text>
+<rect x="50" y="358" width="296" height="15" rx="4" fill="#21262d"/>
+<rect x="50" y="358" width="138.0" height="15" rx="4" fill="url(#gGcc)"/>
+<text x="50" y="385" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">55.4 ms</text>
+<rect x="48" y="446" width="308" height="28" rx="6" fill="#0f292a" stroke="#134e4a"/>
+<text x="202.0" y="464" text-anchor="middle" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11" font-weight="700">FTLC 1.17× vs C# · 1.85× vs g++</text>
+<rect x="390" y="122" width="340" height="366" rx="10" fill="#161b22" stroke="#30363d"/>
+<text x="408" y="150" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">Bench 2 · CAD / CSG Mesher</text>
+<text x="408" y="168" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">16 threads · 64 meshes @ 80³ · 117,676 tris</text>
+<text x="408" y="190" fill="#6e7681" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Throughput (meshes/sec · Higher is Better)</text>
+<text x="408" y="220" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">C# Idiomatic</text>
+<text x="712" y="220" text-anchor="end" fill="#f59e0b" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">83.0 m/s</text>
+<rect x="408" y="226" width="296" height="15" rx="4" fill="#21262d"/>
+<rect x="408" y="226" width="213.6" height="15" rx="4" fill="url(#gCsId)"/>
+<text x="408" y="253" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">771 ms · 1.66GB</text>
+<text x="408" y="276" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">C# Expert Pool</text>
+<text x="712" y="276" text-anchor="end" fill="#60a5fa" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">89.2 m/s</text>
+<rect x="408" y="282" width="296" height="15" rx="4" fill="#21262d"/>
+<rect x="408" y="282" width="229.6" height="15" rx="4" fill="url(#gCsEx)"/>
+<text x="408" y="309" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">717 ms · 0 MB</text>
+<text x="408" y="332" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">FTLC C++23 -O3</text>
+<text x="712" y="332" text-anchor="end" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">97.1 m/s</text>
+<rect x="408" y="338" width="296" height="15" rx="4" fill="#21262d"/>
+<rect x="408" y="338" width="249.9" height="15" rx="4" fill="url(#gFtlc)"/>
+<text x="408" y="365" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">659 ms · 0 MB</text>
+<text x="408" y="388" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">g++ -O3 ref</text>
+<text x="712" y="388" text-anchor="end" fill="#a78bfa" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">103.3 m/s</text>
+<rect x="408" y="394" width="296" height="15" rx="4" fill="#21262d"/>
+<rect x="408" y="394" width="265.9" height="15" rx="4" fill="url(#gGcc)"/>
+<text x="408" y="421" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">620 ms · 0 MB</text>
+<rect x="406" y="446" width="308" height="28" rx="6" fill="#0f292a" stroke="#134e4a"/>
+<text x="560.0" y="464" text-anchor="middle" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11" font-weight="700">FTLC +17% vs Idiomatic · +9% vs Expert</text>
+<rect x="748" y="122" width="340" height="366" rx="10" fill="#161b22" stroke="#30363d"/>
+<text x="766" y="150" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">Bench 3 · 2D SPH Fluid Physics</text>
+<text x="766" y="168" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">8 worlds × 2,500 pts × 100 steps · rho=9.57</text>
+<text x="766" y="190" fill="#6e7681" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Throughput (steps/sec · Higher is Better)</text>
+<text x="766" y="220" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">C# Idiomatic</text>
+<text x="1070" y="220" text-anchor="end" fill="#f59e0b" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">3,353 st/s</text>
+<rect x="766" y="226" width="296" height="15" rx="4" fill="#21262d"/>
+<rect x="766" y="226" width="206.8" height="15" rx="4" fill="url(#gCsId)"/>
+<text x="766" y="253" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">239 ms · p99 4.8ms</text>
+<text x="766" y="276" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">C# Expert Flat</text>
+<text x="1070" y="276" text-anchor="end" fill="#60a5fa" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">4,053 st/s</text>
+<rect x="766" y="282" width="296" height="15" rx="4" fill="#21262d"/>
+<rect x="766" y="282" width="249.9" height="15" rx="4" fill="url(#gCsEx)"/>
+<text x="766" y="309" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">197 ms · p99 3.5ms</text>
+<text x="766" y="332" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">FTLC C++23 -O3</text>
+<text x="1070" y="332" text-anchor="end" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">4,302 st/s</text>
+<rect x="766" y="338" width="296" height="15" rx="4" fill="#21262d"/>
+<rect x="766" y="338" width="265.3" height="15" rx="4" fill="url(#gFtlc)"/>
+<text x="766" y="365" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">186 ms · p99 3.3ms</text>
+<text x="766" y="388" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">g++ -O3 ref</text>
+<text x="1070" y="388" text-anchor="end" fill="#a78bfa" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700">4,305 st/s</text>
+<rect x="766" y="394" width="296" height="15" rx="4" fill="#21262d"/>
+<rect x="766" y="394" width="265.5" height="15" rx="4" fill="url(#gGcc)"/>
+<text x="766" y="421" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">186 ms · p99 3.3ms</text>
+<rect x="764" y="446" width="308" height="28" rx="6" fill="#0f292a" stroke="#134e4a"/>
+<text x="918.0" y="464" text-anchor="middle" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11" font-weight="700">FTLC +28% vs Idiomatic · +6% vs Expert</text>
+  <text x="1088" y="520" text-anchor="end" fill="#6e7681" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">HeMan · Ryzen 9 9950X3D · .NET 10.0.16 Server GC · ftlc 0.5.3 · SuperBadLabs/ftlc-dotnet</text>
+</svg>

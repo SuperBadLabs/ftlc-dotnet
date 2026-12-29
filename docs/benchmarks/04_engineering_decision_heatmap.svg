@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 486" width="760" height="330" role="img" aria-label="4. Honest Backend Architecture Decision Matrix">
+  <defs>
+    <linearGradient id="gFtlc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <linearGradient id="gCsEx" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="gCsId" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="gGcc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dc2626"/><stop offset="100%" stop-color="#f87171"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f141c"/><stop offset="100%" stop-color="#0b0f14"/>
+    </linearGradient>
+  </defs>
+  <rect width="1120" height="486" rx="14" fill="url(#bgGrad)" stroke="#30363d" stroke-width="1.5"/>
+  <text x="32" y="38" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="700">4. Honest Backend Architecture Decision Matrix</text>
+  <text x="32" y="61" fill="#8b949e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">Use Pure .NET 10 for standard compute · Use ftlc-dotnet for C++ libraries, pointer-rich off-heap state, ABI safety &amp; 8 ms hot-reload</text>
+  <line x1="32" y1="76" x2="1088" y2="76" stroke="#30363d" stroke-width="1"/>
+  <rect x="32" y="96" width="1056" height="48" rx="8" fill="#1c222b" stroke="#30363d"/>
+<text x="50" y="125" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Backend Workload / Requirement</text>
+<text x="456.0" y="116" text-anchor="middle" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">Pure C#</text>
+<text x="456.0" y="133" text-anchor="middle" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">(Idiomatic)</text>
+<text x="641.0" y="116" text-anchor="middle" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">Pure C#</text>
+<text x="641.0" y="133" text-anchor="middle" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">(Expert Zero-Alloc)</text>
+<text x="826.0" y="116" text-anchor="middle" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">FTLC C++23</text>
+<text x="826.0" y="133" text-anchor="middle" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">(-shared .so)</text>
+<text x="1011.0" y="116" text-anchor="middle" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">FTLC Codegen +</text>
+<text x="1011.0" y="133" text-anchor="middle" fill="#8b949e" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">g++ -O3 (.so)</text>
+<rect x="32" y="152" width="1056" height="38" rx="6" fill="#161b22" stroke="#21262d"/>
+<text x="50" y="176" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Raw Scalar Float Math (IK, Physics)</text>
+<rect x="378" y="158" width="156" height="26" rx="6" fill="#422006"/>
+<text x="456.0" y="175" text-anchor="middle" fill="#fbbf24" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Good (GC risk)</text>
+<rect x="563" y="158" width="156" height="26" rx="6" fill="#134e4a"/>
+<text x="641.0" y="175" text-anchor="middle" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Within 5–17%</text>
+<rect x="748" y="158" width="156" height="26" rx="6" fill="#064e3b"/>
+<text x="826.0" y="175" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Fastest (1.17×)</text>
+<rect x="933" y="158" width="156" height="26" rx="6" fill="#064e3b"/>
+<text x="1011.0" y="175" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Fastest CAD</text>
+<rect x="32" y="194" width="1056" height="38" rx="6" fill="#12171e" stroke="#21262d"/>
+<text x="50" y="218" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Pointer-Heavy Resident State (HNSW / Graphs)</text>
+<rect x="378" y="200" width="156" height="26" rx="6" fill="#450a0a"/>
+<text x="456.0" y="217" text-anchor="middle" fill="#f87171" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Gen2 Spikes</text>
+<rect x="563" y="200" width="156" height="26" rx="6" fill="#422006"/>
+<text x="641.0" y="217" text-anchor="middle" fill="#fbbf24" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Still Traced</text>
+<rect x="748" y="200" width="156" height="26" rx="6" fill="#064e3b"/>
+<text x="826.0" y="217" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">28× Shorter G2</text>
+<rect x="933" y="200" width="156" height="26" rx="6" fill="#064e3b"/>
+<text x="1011.0" y="217" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">28× Shorter G2</text>
+<rect x="32" y="236" width="1056" height="38" rx="6" fill="#161b22" stroke="#21262d"/>
+<text x="50" y="260" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Wrapping C/C++ Libs (Compile-Time ABI Check)</text>
+<rect x="378" y="242" width="156" height="26" rx="6" fill="#450a0a"/>
+<text x="456.0" y="259" text-anchor="middle" fill="#f87171" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Manual P/Invoke</text>
+<rect x="563" y="242" width="156" height="26" rx="6" fill="#450a0a"/>
+<text x="641.0" y="259" text-anchor="middle" fill="#f87171" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Manual P/Invoke</text>
+<rect x="748" y="242" width="156" height="26" rx="6" fill="#064e3b"/>
+<text x="826.0" y="259" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Auto + Verified</text>
+<rect x="933" y="242" width="156" height="26" rx="6" fill="#064e3b"/>
+<text x="1011.0" y="259" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Auto + Verified</text>
+<rect x="32" y="278" width="1056" height="38" rx="6" fill="#12171e" stroke="#21262d"/>
+<text x="50" y="302" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Dev Loop &amp; Live Hot-Reload Speed</text>
+<rect x="378" y="284" width="156" height="26" rx="6" fill="#134e4a"/>
+<text x="456.0" y="301" text-anchor="middle" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Fast (dotnet)</text>
+<rect x="563" y="284" width="156" height="26" rx="6" fill="#134e4a"/>
+<text x="641.0" y="301" text-anchor="middle" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Fast (dotnet)</text>
+<rect x="748" y="284" width="156" height="26" rx="6" fill="#064e3b"/>
+<text x="826.0" y="301" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">7–9 ms (.so)</text>
+<rect x="933" y="284" width="156" height="26" rx="6" fill="#422006"/>
+<text x="1011.0" y="301" text-anchor="middle" fill="#fbbf24" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">300–430 ms</text>
+<rect x="32" y="320" width="1056" height="38" rx="6" fill="#161b22" stroke="#21262d"/>
+<text x="50" y="344" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Heavy Multi-Thread malloc/free Contention</text>
+<rect x="378" y="326" width="156" height="26" rx="6" fill="#422006"/>
+<text x="456.0" y="343" text-anchor="middle" fill="#fbbf24" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">GC Pauses</text>
+<rect x="563" y="326" width="156" height="26" rx="6" fill="#134e4a"/>
+<text x="641.0" y="343" text-anchor="middle" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">ArrayPool</text>
+<rect x="748" y="326" width="156" height="26" rx="6" fill="#422006"/>
+<text x="826.0" y="343" text-anchor="middle" fill="#fbbf24" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Global Spinlock</text>
+<rect x="933" y="326" width="156" height="26" rx="6" fill="#064e3b"/>
+<text x="1011.0" y="343" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Per-Thread Arena</text>
+<rect x="32" y="362" width="1056" height="38" rx="6" fill="#12171e" stroke="#21262d"/>
+<text x="50" y="386" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Zero-Dep Portability (glibc → Alpine musl)</text>
+<rect x="378" y="368" width="156" height="26" rx="6" fill="#064e3b"/>
+<text x="456.0" y="385" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Managed IL</text>
+<rect x="563" y="368" width="156" height="26" rx="6" fill="#064e3b"/>
+<text x="641.0" y="385" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Managed IL</text>
+<rect x="748" y="368" width="156" height="26" rx="6" fill="#064e3b"/>
+<text x="826.0" y="385" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">0 DT_NEEDED</text>
+<rect x="933" y="368" width="156" height="26" rx="6" fill="#422006"/>
+<text x="1011.0" y="385" text-anchor="middle" fill="#fbbf24" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Needs libc/musl</text>
+<rect x="32" y="404" width="1056" height="38" rx="6" fill="#161b22" stroke="#21262d"/>
+<text x="50" y="428" fill="#f0f6fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">C# Team Ergonomics &amp; Maintainability</text>
+<rect x="378" y="410" width="156" height="26" rx="6" fill="#064e3b"/>
+<text x="456.0" y="427" text-anchor="middle" fill="#34d399" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Easiest</text>
+<rect x="563" y="410" width="156" height="26" rx="6" fill="#422006"/>
+<text x="641.0" y="427" text-anchor="middle" fill="#fbbf24" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">High Effort</text>
+<rect x="748" y="410" width="156" height="26" rx="6" fill="#134e4a"/>
+<text x="826.0" y="427" text-anchor="middle" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Single .cs Truth</text>
+<rect x="933" y="410" width="156" height="26" rx="6" fill="#134e4a"/>
+<text x="1011.0" y="427" text-anchor="middle" fill="#2dd4bf" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700">Single .cs Truth</text>
+  <text x="1088" y="474" text-anchor="end" fill="#6e7681" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">HeMan · Ryzen 9 9950X3D · .NET 10.0.16 Server GC · ftlc 0.5.3 · SuperBadLabs/ftlc-dotnet</text>
+</svg>

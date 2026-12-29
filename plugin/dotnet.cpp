@@ -209,15 +209,14 @@ String cs_type(const Type* t, bool allow_void, bool in_struct, bool allow_utf8_s
 String cpp_type(const Type* t) {
     if (!t) return "void";
     using K = Type::Kind;
+    String pre = t->is_const ? "const " : "";
     switch (t->kind) {
-        case K::Void: return "void";
-        case K::Char:
-            if (t->is_const && !t->is_unsigned) return "const char";
-            return t->is_unsigned ? "std::uint8_t" : "char";
-        case K::Int: return cpp_int_type(t->size, t->is_unsigned);
-        case K::Float: return t->size == 4 ? "float" : "double";
+        case K::Void: return pre + "void";
+        case K::Char: return pre + (t->is_unsigned ? "std::uint8_t" : "char");
+        case K::Int: return pre + cpp_int_type(t->size, t->is_unsigned);
+        case K::Float: return pre + (t->size == 4 ? "float" : "double");
         case K::Enum:
-        case K::Class: return (t->is_const ? "const " : "") + t->qualified;
+        case K::Class: return pre + t->qualified;
         case K::Pointer:
             if (!t->base || t->base->kind == K::Void) return (t->base && t->base->is_const) ? "const void*" : "void*";
             return cpp_type(t->base) + "*";

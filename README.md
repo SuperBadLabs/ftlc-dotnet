@@ -48,6 +48,7 @@ msbuild/
   FtlcDotNet.targets          # Drop-in MSBuild target: `dotnet run` invokes `ftlc-plugins -shared`
 examples/
   basic/                      # SharedModels.cs + QuoteEngine IDisposable + bad_example.cpp
+  vector-search/              # Off-heap C++23 HNSW vector search (0 MB GC heap, Alpine musl verified!)
   gfx-raytracer/              # 3D Ray Tracer + Julia Fractal Shader (82.6 FPS / 465 MRays/s!)
   live-studio/                # Interactive browser studio with ~10 ms C++23 live hot-reload!
 docs/
@@ -80,6 +81,9 @@ export FTLC_PLUGINS="$PWD/ftlc-plugins"
 # Basic QuoteEngine RAII + SharedModels.cs demo
 cd examples/basic && dotnet run -c Release
 
+# Off-heap HNSW Vector Search (FTLC C++23 vs Pure Managed C# + Alpine musl container proof)
+cd ../vector-search && dotnet run -c Release
+
 # 1280x720 3D Ray Tracer & Cosmic Julia Fractal Shader
 cd ../gfx-raytracer && dotnet run -c Release
 ```
@@ -93,11 +97,21 @@ FTLC_PLUGINS="$FTLC_PLUGINS" dotnet run -c Release
 
 ---
 
-## Measured Results (Ryzen 9 9950X3D, .NET 10.0.301, FTLC 0.5.3)
+## Measured Results (Ryzen 9 9950X3D, .NET 10.0.16, FTLC 0.5.3)
 
+### 1. Off-Heap HNSW Vector Search (`40,000 × 384-dim` embeddings, `examples/vector-search`)
+| Metric | Pure Managed C# HNSW | `ftlc-dotnet` Off-Heap C++23 (`37 KB .so`) | Win |
+|---|---:|---:|---|
+| **.NET Managed GC Heap Delta** | `73.71 MB` | **`0.00 MB`** (`67.8 MB` off-heap) | **100% off-heap** |
+| **Gen 2 Blocking GC Pause** | `6.77 ms` | **`0.24 ms`** | **28.2× shorter pause** |
+| **Query Throughput / p50 / p99** | `8,711 QPS` (`122 / 175 µs`) | **`13,347 QPS`** (`76 / 111 µs`) | **1.53× higher QPS** |
+| **Per-Query .NET GC Allocation** | `13,436 B/query` (`12.8 MB` / 1k) | **`0.0 B/query`** | **Zero GC churn** |
+| **Container Portability** | N/A | **Built on Ubuntu `glibc` → runs unmodified on Alpine `musl` (`mcr.microsoft.com/dotnet/runtime:10.0-alpine`)!** | **0 external `.so` deps** |
+
+### 2. Graphics & Boundary Benchmarks
 | Workload | Result |
 |---|---|
-| **FTLC `-shared -O3` compile + `.cs` import + ABI check + C# codegen** | **`~6 ms`** (`17–35 KB` zero-dependency `.so`) |
+| **FTLC `-shared -O3` compile + `.cs` import + ABI check + C# codegen** | **`~6 ms`** (`17–37 KB` zero-dependency `.so`) |
 | **3D Ray Tracing (`1280×720`, 1× SPP, `Parallel.For` → FTLC `.so`)** | **`12.1 ms` (`82.6 FPS`)**, `0 B` GC alloc per tile |
 | **3D Ray Tracing (`1280×720`, 4× SSAA, 18.7M rays)** | **`40.2 ms` (`24.9 FPS`, `465.4 MRays/s`)** |
 | **Deep-Zoom Julia Fractal (`1280×720`, 185.5M iters)** | **`1.25×` faster 1T than .NET 10**, **`49.3 FPS`** via `Parallel.For` |
